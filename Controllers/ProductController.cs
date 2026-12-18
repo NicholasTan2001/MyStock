@@ -9,10 +9,14 @@ namespace ERPStockMovement.Controllers
     public class ProductController : ControllerBase
     {
         private readonly IProductService _productService;
+        private readonly IInventoryService _inventoryService;
 
-        public ProductController(IProductService productService)
+        public ProductController(
+            IProductService productService,
+            IInventoryService inventoryService)
         {
             _productService = productService;
+            _inventoryService = inventoryService;
         }
 
         // GET: api/products
@@ -42,6 +46,8 @@ namespace ERPStockMovement.Controllers
             {
                 var newProduct = await _productService.AddProduct(product);
 
+                await _inventoryService.CreateInventory(newProduct.Id);
+
                 return Ok(new
                 {
                     message = "Product successfully added!",
@@ -57,6 +63,7 @@ namespace ERPStockMovement.Controllers
             }
         }
 
+        // PUT: api/products/{id}
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateProduct(int id, [FromBody] Product product)
         {
@@ -87,6 +94,7 @@ namespace ERPStockMovement.Controllers
             }
         }
 
+        // DELETE: api/products/{id}
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteProduct(int id)
         {

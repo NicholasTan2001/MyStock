@@ -30,6 +30,12 @@ async function loadPage(pageName) {
             addProductForm();
         }
 
+        if (pageName === 'inventories') {
+
+            inventorySearch();
+            getInventory();
+        }
+
     }
     catch (error) {
 

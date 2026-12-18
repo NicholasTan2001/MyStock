@@ -1,5 +1,4 @@
-
-/* Get products from database */
+/* Get products from database function */
 async function getProducts(searchName = "") {
 
     try {
@@ -28,71 +27,71 @@ async function getProducts(searchName = "") {
             products.forEach(product => {
 
                 output += `
-    <div class="product-card">
+                    <div class="product-card">
 
-        <form class="modifyProductForm" data-id="${product.id}">
+                        <form class="modifyProductForm" data-id="${product.id}">
 
-            <p>ID: ${product.id}</p>
+                            <p>ID: ${product.id}</p>
 
-                <div class="form-row">
+                                <div class="form-row">
 
-                    <div class="form-group">
-                        <label>Name:</label>
-                        <input type="text"
-                        name="name"
-                            class="modify-product-input-container"
-                            value="${product.name ?? ""}" 
-                            required/>
+                                    <div class="form-group">
+                                        <label>Name:</label>
+                                        <input type="text"
+                                        name="name"
+                                            class="modify-product-input-container"
+                                            value="${product.name ?? ""}" 
+                                            required/>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Type:</label>
+                                        <input type="text"
+                                        name="type"
+                                            class="modify-product-input-container"
+                                            value="${product.type ?? ""}" 
+                                            required/>
+                                    </div>
+
+                                </div>
+
+                                <div class="form-row">
+
+                                    <div class="form-group">
+                                        <label>Model:</label>
+                                        <input type="text"
+                                        name="model"
+                                            class="modify-product-input-container"
+                                            value="${product.model ?? ""}" 
+                                            required/>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Price (RM):</label>
+                                        <input type="text"
+                                        name="price"
+                                            class="modify-product-input-container"
+                                            value="${Number(product.price).toFixed(2) ?? ""}" 
+                                            required/>
+                                    </div>
+
+                                </div>
+
+                                <div class="btn-between-container">
+                                    <button type="button" class="delete-btn"
+                                        onclick="deleteProduct(${product.id})">
+                                        Delete Product
+                                    </button>
+
+                                    <button type="submit">Modify Product</button>
+                                </div>
+
+                                <div class="modifyProductMessage"></div>
+
+                        </form>
+
                     </div>
-
-                    <div class="form-group">
-                        <label>Type:</label>
-                        <input type="text"
-                        name="type"
-                            class="modify-product-input-container"
-                            value="${product.type ?? ""}" 
-                            required/>
-                    </div>
-
-                </div>
-
-                <div class="form-row">
-
-                    <div class="form-group">
-                        <label>Model:</label>
-                        <input type="text"
-                        name="model"
-                            class="modify-product-input-container"
-                            value="${product.model ?? ""}" 
-                            required/>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Price (RM):</label>
-                        <input type="text"
-                        name="price"
-                            class="modify-product-input-container"
-                            value="${Number(product.price).toFixed(2) ?? ""}" 
-                            required/>
-                    </div>
-
-                </div>
-
-                <div class="btn-between-container">
-                    <button type="button" class="delete-btn"
-                        onclick="deleteProduct(${product.id})">
-                        Delete Product
-                    </button>
-
-                    <button type="submit">Modify Product</button>
-                </div>
-
-                <div class="modifyProductMessage"></div>
-
-        </form>
-
-    </div>
-`;
+                `;
 
             });
 

@@ -68,12 +68,13 @@ body {
     border-radius: 10px;
 }
 
+/* Product search style */
 .search-container {
     margin: 20px 0;
 }
 
-/* Product search style */
-#searchProduct {
+#searchProduct,
+#searchInventory {
     width: 100%;
     max-width: 400px;
     padding: 12px 15px;
@@ -85,17 +86,20 @@ body {
     outline: none;
 }
 
-#searchProduct:focus {
+#searchProduct:focus,
+#searchInventory:focus {
     border-color: #a78bfa;
 }
 
-#searchProduct::placeholder {
+#searchProduct::placeholder,
+#searchInventory::placeholder {
     color: #999;
 }
 
 /* Add product card style */
 .add-product-input-container,
-.modify-product-input-container {
+.modify-product-input-container,
+.modify-inventory-input-container {
     width: 100%;
     box-sizing: border-box;
     padding: 12px 15px;
@@ -107,46 +111,53 @@ body {
 }
 
 .add-product-input-container:focus,
-.modify-product-input-container:focus {
+.modify-product-input-container:focus,
+.modify-inventory-input-container:focus {
     border-color: #a78bfa;
     outline: none;
 }
 
 .add-product-input-container::placeholder,
-.modify-product-input-container::placeholder {
+.modify-product-input-container::placeholder,
+.modify-inventory-input-container::placeholder {
     color: #999;
 }
 
-/* Add and modify product form style */
+/* Add and modify product and inventory form style */
 #addProductForm,
-.modifyProductForm {
+.modifyProductForm,
+.modifyInventoryForm {
     display: flex;
     flex-direction: column;
     gap: 20px;
 }
 
 #addProductForm .form-row,
-.modifyProductForm .form-row {
+.modifyProductForm .form-row,
+.modifyInventoryForm .form-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 20px;
 }
 
 #addProductForm .form-group,
-.modifyProductForm .form-group {
+.modifyProductForm .form-group,
+.modifyInventoryForm .form-group {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
 #addProductForm label,
-.modifyProductForm label {
+.modifyProductForm label,
+.modifyInventoryForm label {
     color: #ccc;
     font-size: 14px;
 }
 
 #addProductForm button,
-.modifyProductForm button {
+.modifyProductForm button,
+.modifyInventoryForm button {
     width: fit-content;
     padding: 12px 20px;
     font-weight: bold;
@@ -160,12 +171,14 @@ body {
 }
 
 #addProductForm button:hover,
-.modifyProductForm button:hover {
+.modifyProductForm button:hover,
+.modifyInventoryForm button:hover {
     background-color: #7c3aed;
 }
 
 #addProductMessage,
-.modifyProductMessage {
+.modifyProductMessage,
+.modifyInventoryMessage {
     align-self: flex-end;
     font-size: 14px;
 }
@@ -227,7 +240,8 @@ body {
     }
 
     #addProductForm .form-row,
-    .modifyProductForm .form-row {
+    .modifyProductForm .form-row,
+    .modifyInventoryForm .form-row {
         grid-template-columns: 1fr;
     }
 }
