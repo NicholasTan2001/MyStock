@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="/Styles/style.css">
+
+    <title>ERP Stock Movement</title>
+</head>
+
+<body>
+
+    <div class="navbar">
+        <div class="logo">
+            MyStock
+        </div>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">
+            ☰
+        </button>
+        <nav id="navMenu">
+            <a href="#dashboard" class="nav-link" data-page="dashboard">
+                Dashboard
+            </a>
+            <a href="#products" class="nav-link" data-page="products">
+                Products
+            </a>
+            <a href="#inventories" class="nav-link" data-page="inventories">
+                Inventories
+            </a>
+            <a href="#orders" class="nav-link" data-page="orders">
+                Orders
+            </a>
+        </nav>
+    </div>
+
+    <main id="content"></main>
+
+    <script src="/Scripts/products.js"></script>
+    <script src="/Scripts/script.js"></script>
+
+</body>
+
+</html>
