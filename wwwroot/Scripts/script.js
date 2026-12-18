@@ -23,6 +23,13 @@ async function loadPage(pageName) {
 
         });
 
+        if (pageName === 'products') {
+
+            productSearch();
+            getProducts();
+            addProductForm();
+        }
+
     }
     catch (error) {
 

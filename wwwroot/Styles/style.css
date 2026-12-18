@@ -60,6 +60,138 @@ body {
     cursor: pointer;
 }
 
+/* Product card style */
+.product-card {
+    background-color: #1e1e1e;
+    padding: 15px;
+    margin-top: 15px;
+    border-radius: 10px;
+}
+
+.search-container {
+    margin: 20px 0;
+}
+
+/* Product search style */
+#searchProduct {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px 15px;
+    border: 1px solid #444;
+    border-radius: 6px;
+    background-color: #1e1e1e;
+    color: white;
+    font-size: 15px;
+    outline: none;
+}
+
+#searchProduct:focus {
+    border-color: #a78bfa;
+}
+
+#searchProduct::placeholder {
+    color: #999;
+}
+
+/* Add product card style */
+.add-product-input-container,
+.modify-product-input-container {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 15px;
+    border: 1px solid #444;
+    border-radius: 6px;
+    background-color: #1e1e1e;
+    color: white;
+    font-size: 15px;
+}
+
+.add-product-input-container:focus,
+.modify-product-input-container:focus {
+    border-color: #a78bfa;
+    outline: none;
+}
+
+.add-product-input-container::placeholder,
+.modify-product-input-container::placeholder {
+    color: #999;
+}
+
+/* Add and modify product form style */
+#addProductForm,
+.modifyProductForm {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+#addProductForm .form-row,
+.modifyProductForm .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+#addProductForm .form-group,
+.modifyProductForm .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#addProductForm label,
+.modifyProductForm label {
+    color: #ccc;
+    font-size: 14px;
+}
+
+#addProductForm button,
+.modifyProductForm button {
+    width: fit-content;
+    padding: 12px 20px;
+    font-weight: bold;
+    background-color: #6d28d9;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px;
+    align-self: flex-end;
+}
+
+#addProductForm button:hover,
+.modifyProductForm button:hover {
+    background-color: #7c3aed;
+}
+
+#addProductMessage,
+.modifyProductMessage {
+    align-self: flex-end;
+    font-size: 14px;
+}
+
+.modifyProductForm button.delete-btn {
+    width: fit-content;
+    padding: 12px 20px;
+    font-weight: bold;
+    background-color: #dc2626;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.modifyProductForm button.delete-btn:hover {
+    background-color: #ed3a3a;
+}
+
+.btn-between-container {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
 /* Mobile responsive for navbar */
 @media (max-width: 768px) {
 
@@ -93,12 +225,9 @@ body {
         padding: 12px 30px;
         border-radius: 20px;
     }
-}
 
-/* Product card Style */
-.product-card {
-    background-color: #1e1e1e;
-    padding: 15px;
-    margin-top: 15px;
-    border-radius: 8px;
+    #addProductForm .form-row,
+    .modifyProductForm .form-row {
+        grid-template-columns: 1fr;
+    }
 }

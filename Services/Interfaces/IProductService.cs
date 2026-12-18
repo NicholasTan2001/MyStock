@@ -1,0 +1,18 @@
+using ERPStockMovement.Models;
+
+namespace ERPStockMovement.Services.Interfaces
+{
+    public interface IProductService
+    {
+        Task<List<Product>> GetAllProducts();
+
+        Task<List<Product>> SearchProducts(string name);
+
+        Task<Product> AddProduct(Product product);
+
+        Task<Product?> UpdateProduct(int id, Product product);
+
+        Task<bool> DeleteProduct(int id);
+
+    }
+}

@@ -1,6 +1,23 @@
+using Microsoft.EntityFrameworkCore;
+using ERPStockMovement.Data;
+using ERPStockMovement.Repositories;
+using ERPStockMovement.Repositories.Interfaces;
+using ERPStockMovement.Services;
+using ERPStockMovement.Services.Interfaces;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+builder.Services.AddDbContext<ProductDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("ProductConnection")
+    )
+);
+
+// Repository
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+
+// Service
+builder.Services.AddScoped<IProductService, ProductService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
