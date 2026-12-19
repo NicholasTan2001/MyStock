@@ -18,22 +18,23 @@ namespace ERPStockMovement.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // Orders CreatedAt default value
             modelBuilder.Entity<Order>()
                 .Property(o => o.CreatedAt)
                 .HasDefaultValueSql("SYSUTCDATETIME()");
 
-            // OrderItems CreatedAt default value
             modelBuilder.Entity<OrderItem>()
                 .Property(oi => oi.CreatedAt)
                 .HasDefaultValueSql("SYSUTCDATETIME()");
 
-            // One Order has many OrderItems
             modelBuilder.Entity<Order>()
                 .HasMany(o => o.OrderItems)
                 .WithOne(oi => oi.Order)
                 .HasForeignKey(oi => oi.OrderId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Order>()
+                .HasIndex(o => new { o.Name, o.Details })
+                .IsUnique();
         }
     }
 }

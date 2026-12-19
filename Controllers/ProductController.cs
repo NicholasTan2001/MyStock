@@ -67,7 +67,9 @@ namespace ERPStockMovement.Controllers
 
         // PUT: api/products/{id}
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateProduct(int id, [FromBody] Product product)
+        public async Task<IActionResult> UpdateProduct(
+            int id,
+            ProductUpdateDto product)
         {
             try
             {

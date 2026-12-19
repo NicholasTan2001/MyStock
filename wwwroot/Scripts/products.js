@@ -23,34 +23,38 @@ async function getProducts(searchName = "") {
             output = "<p>No products found.</p>";
         }
         else {
-
             products.forEach(product => {
 
                 output += `
-                    <div class="product-card">
+                        <div class="product-card">
 
-                        <form class="modifyProductForm" data-id="${product.id}">
+                            <form class="modifyProductForm" data-id="${product.id}">
 
-                            <p>ID: ${product.id}</p>
+                                <p>ID: ${product.id}</p>
+
+                                <!-- Store RowVersion for concurrency checking -->
+                                <input type="hidden"
+                                    name="rowVersion"
+                                    value="${product.rowVersion ?? ""}" />
 
                                 <div class="form-row">
 
                                     <div class="form-group">
                                         <label>Name:</label>
                                         <input type="text"
-                                        name="name"
+                                            name="name"
                                             class="modify-product-input-container"
-                                            value="${product.name ?? ""}" 
-                                            required/>
+                                            value="${product.name ?? ""}"
+                                            required />
                                     </div>
 
                                     <div class="form-group">
                                         <label>Type:</label>
                                         <input type="text"
-                                        name="type"
+                                            name="type"
                                             class="modify-product-input-container"
-                                            value="${product.type ?? ""}" 
-                                            required/>
+                                            value="${product.type ?? ""}"
+                                            required />
                                     </div>
 
                                 </div>
@@ -60,38 +64,42 @@ async function getProducts(searchName = "") {
                                     <div class="form-group">
                                         <label>Model:</label>
                                         <input type="text"
-                                        name="model"
+                                            name="model"
                                             class="modify-product-input-container"
-                                            value="${product.model ?? ""}" 
-                                            required/>
+                                            value="${product.model ?? ""}"
+                                            required />
                                     </div>
 
                                     <div class="form-group">
                                         <label>Price (RM):</label>
-                                        <input type="text"
-                                        name="price"
+                                        <input type="number"
+                                            name="price"
+                                            step="0.01"
+                                            min="0.01"
                                             class="modify-product-input-container"
-                                            value="${Number(product.price).toFixed(2) ?? ""}" 
-                                            required/>
+                                            value="${Number(product.price ?? 0).toFixed(2)}"
+                                            required />
                                     </div>
 
                                 </div>
 
                                 <div class="btn-between-container">
+
                                     <button type="button" class="delete-btn"
                                         onclick="deleteProduct(${product.id}, this)">
                                         Delete Product
                                     </button>
 
                                     <button type="submit">Modify Product</button>
+
                                 </div>
 
                                 <div class="modifyProductMessage"></div>
 
-                        </form>
+                            </form>
 
-                    </div>
-                `;
+                        </div>
+        `;
 
             });
 
@@ -237,6 +245,10 @@ function modifyProductForm() {
 
             event.preventDefault();
 
+            const rowVersion = form.querySelector(
+                '[name="rowVersion"]'
+            ).value;
+
             const productId = form.dataset.id;
 
             const message = form.querySelector(".modifyProductMessage");
@@ -269,7 +281,8 @@ function modifyProductForm() {
                 name: name,
                 type: type,
                 model: model,
-                price: price
+                price: price,
+                rowVersion: rowVersion
             };
 
             try {
@@ -292,6 +305,11 @@ function modifyProductForm() {
 
                 message.textContent = "Product successfully updated!";
                 message.style.color = "#22c55e";
+
+                if (result.data && result.data.rowVersion) {
+                    form.querySelector('[name="rowVersion"]').value =
+                        result.data.rowVersion;
+                }
 
                 let refreshTimer;
 

@@ -1,6 +1,7 @@
 using ERPStockMovement.Models;
 using ERPStockMovement.Repositories.Interfaces;
 using ERPStockMovement.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace ERPStockMovement.Services
 {
@@ -99,7 +100,8 @@ namespace ERPStockMovement.Services
                 throw new ArgumentException("Please enter both quantities.");
             }
 
-            int newQuantity = request.CurrentQuantity.Value + request.ModifyQuantity.Value;
+            int newQuantity = request.CurrentQuantity.Value
+                              + request.ModifyQuantity.Value;
 
             if (newQuantity < 0)
             {
@@ -110,16 +112,25 @@ namespace ERPStockMovement.Services
 
             inventory.Quantity = newQuantity;
 
-            var updatedInventory = await _inventoryRepository.UpdateInventory(inventory);
-
-            if (updatedInventory == null)
+            try
             {
-                throw new KeyNotFoundException("Inventory not found.");
+                var updatedInventory =
+                    await _inventoryRepository.UpdateInventory(inventory);
+
+                if (updatedInventory == null)
+                {
+                    throw new KeyNotFoundException("Inventory not found.");
+                }
+
+                return updatedInventory;
             }
-
-            return updatedInventory;
+            catch (DbUpdateConcurrencyException)
+            {
+                throw new ArgumentException(
+                    "Inventory was updated by another user. Please refresh and try again."
+                );
+            }
         }
-
         public async Task<bool> DeleteInventory(int id)
         {
             return await _inventoryRepository.DeleteInventory(id);

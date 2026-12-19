@@ -1,6 +1,7 @@
 using ERPStockMovement.Models;
 using ERPStockMovement.Repositories.Interfaces;
 using ERPStockMovement.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace ERPStockMovement.Services
 {
@@ -62,21 +63,10 @@ namespace ERPStockMovement.Services
 
         public async Task<Product?> UpdateInventoryId(int productId, int inventoryId)
         {
-            var products = await _productRepository.GetAllProducts();
-
-            var product = products.FirstOrDefault(p => p.Id == productId);
-
-            if (product == null)
-            {
-                return null;
-            }
-
-            product.InventoryId = inventoryId;
-
-            return await _productRepository.UpdateProduct(productId, product);
+            return await _productRepository.UpdateInventoryId(productId, inventoryId);
         }
 
-        public async Task<Product?> UpdateProduct(int id, Product product)
+        public async Task<Product?> UpdateProduct(int id, ProductUpdateDto product)
         {
             if (string.IsNullOrWhiteSpace(product.Name))
                 throw new ArgumentException("Product name is required.");
@@ -87,6 +77,13 @@ namespace ERPStockMovement.Services
             if (string.IsNullOrWhiteSpace(product.Model))
                 throw new ArgumentException("Product model is required.");
 
+            if (product.RowVersion == null || product.RowVersion.Length == 0)
+            {
+                throw new ArgumentException(
+                    "Product version is missing. Please refresh and try again."
+                );
+            }
+
             if (product.Price <= 0)
                 throw new ArgumentException("Product price must be greater than 0.");
 
@@ -94,7 +91,16 @@ namespace ERPStockMovement.Services
             product.Type = product.Type.Trim();
             product.Model = product.Model.Trim();
 
-            return await _productRepository.UpdateProduct(id, product);
+            try
+            {
+                return await _productRepository.UpdateProduct(id, product);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                throw new ArgumentException(
+                    "Product details were updated by another user. Please refresh and try again."
+                );
+            }
         }
 
         public async Task<bool> DeleteProduct(int id)

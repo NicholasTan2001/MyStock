@@ -44,7 +44,7 @@ namespace ERPStockMovement.Repositories
             }
         }
 
-        public async Task<Product?> UpdateProduct(int id, Product product)
+        public async Task<Product?> UpdateProduct(int id, ProductUpdateDto product)
         {
             var existingProduct = await _context.Products.FindAsync(id);
 
@@ -53,11 +53,31 @@ namespace ERPStockMovement.Repositories
                 return null;
             }
 
+            _context.Entry(existingProduct)
+                .Property(p => p.RowVersion)
+                .OriginalValue = product.RowVersion;
+
             existingProduct.Name = product.Name;
             existingProduct.Type = product.Type;
             existingProduct.Model = product.Model;
             existingProduct.Price = product.Price;
             existingProduct.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            return existingProduct;
+        }
+
+        public async Task<Product?> UpdateInventoryId(int productId, int inventoryId)
+        {
+            var existingProduct = await _context.Products.FindAsync(productId);
+
+            if (existingProduct == null)
+            {
+                return null;
+            }
+
+            existingProduct.InventoryId = inventoryId;
 
             await _context.SaveChangesAsync();
 

@@ -50,6 +50,9 @@ namespace ERPStockMovement.Migrations.Order
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Name", "Details")
+                        .IsUnique();
+
                     b.ToTable("Orders");
                 });
 

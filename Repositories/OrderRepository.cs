@@ -2,6 +2,7 @@ using ERPStockMovement.Data;
 using ERPStockMovement.Models;
 using ERPStockMovement.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 using System.Linq;
 
 namespace ERPStockMovement.Repositories
@@ -17,11 +18,23 @@ namespace ERPStockMovement.Repositories
 
         public async Task<Order> AddOrder(Order order)
         {
-            _context.Orders.Add(order);
+            try
+            {
+                _context.Orders.Add(order);
 
-            await _context.SaveChangesAsync();
+                await _context.SaveChangesAsync();
 
-            return order;
+                return order;
+            }
+            catch (DbUpdateException ex)
+                when (ex.InnerException is SqlException sqlException &&
+                      (sqlException.Number == 2601 ||
+                       sqlException.Number == 2627))
+            {
+                throw new ArgumentException(
+                    "This order already exists. Order Name and Details must be unique."
+                );
+            }
         }
 
         public async Task<List<Order>> GetAllOrders()

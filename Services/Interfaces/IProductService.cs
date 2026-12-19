@@ -10,7 +10,7 @@ namespace ERPStockMovement.Services.Interfaces
 
         Task<Product> AddProduct(Product product);
 
-        Task<Product?> UpdateProduct(int id, Product product);
+        Task<Product?> UpdateProduct(int id, ProductUpdateDto product);
 
         Task<bool> DeleteProduct(int id);
 
