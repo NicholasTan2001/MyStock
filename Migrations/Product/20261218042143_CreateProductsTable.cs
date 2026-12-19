@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace ERPStockMovement.Migrations
+namespace ERPStockMovement.Migrations.Product
 {
     /// <inheritdoc />
     public partial class CreateProductsTable : Migration

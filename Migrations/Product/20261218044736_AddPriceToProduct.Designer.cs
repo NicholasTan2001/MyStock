@@ -9,11 +9,11 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace ERPStockMovement.Migrations
+namespace ERPStockMovement.Migrations.Product
 {
     [DbContext(typeof(ProductDbContext))]
-    [Migration("20261218042143_CreateProductsTable")]
-    partial class CreateProductsTable
+    [Migration("20261218044736_AddPriceToProduct")]
+    partial class AddPriceToProduct
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -47,6 +47,9 @@ namespace ERPStockMovement.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Type")
                         .IsRequired()

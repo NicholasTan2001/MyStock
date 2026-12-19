@@ -1,1 +1,56 @@
 <h1>Orders</h1>
+
+<h3>Add New Orders</h3>
+
+<div class="product-card">
+
+    <form id="addOrderForm">
+
+        <div class="form-row">
+
+            <div class="form-group">
+                <label for="orderName">Name:</label>
+                <input type="text" id="orderName" name="name" placeholder="Enter order name"
+                    class="add-order-input-container" required />
+            </div>
+
+            <div class="form-group">
+                <label for="orderDetails">Details:</label>
+                <input type="text" id="orderDetails" name="details" placeholder="Enter order details"
+                    class="add-order-input-container" required />
+            </div>
+
+        </div>
+
+        <div class="btn-between-container">
+            <div>
+                <p>Total Quantity: <span id="totalOrderQuantity">0</span></p>
+            </div>
+
+            <div>
+                <p>Price (RM): <span id="totalOrderPrice">0.00</span></p>
+            </div>
+
+            <button type="submit">Confirm Order</button>
+        </div>
+
+        <div id="addOrderMessage"></div>
+
+    </form>
+
+</div>
+
+<h4>Current Order List</h4>
+
+<div id="CurrentOrderList">
+    <p>Loading Current Orders...</p>
+</div>
+
+<div class="search-container">
+    <input type="text" id="searchInventoryToOrder" placeholder="Search inventory by product name..."
+        autocomplete="off" />
+</div>
+
+<div id="inventoryToOrderList">
+    <p>Loading Inventory To Order...</p>
+</div>

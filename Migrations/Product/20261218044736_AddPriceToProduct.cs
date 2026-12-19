@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace ERPStockMovement.Migrations
+namespace ERPStockMovement.Migrations.Product
 {
     /// <inheritdoc />
     public partial class AddPriceToProduct : Migration

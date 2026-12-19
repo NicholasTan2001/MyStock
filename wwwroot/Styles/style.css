@@ -74,7 +74,8 @@ body {
 }
 
 #searchProduct,
-#searchInventory {
+#searchInventory,
+#searchInventoryToOrder {
     width: 100%;
     max-width: 400px;
     padding: 12px 15px;
@@ -87,19 +88,22 @@ body {
 }
 
 #searchProduct:focus,
-#searchInventory:focus {
+#searchInventory:focus,
+#searchInventoryToOrder:focus {
     border-color: #a78bfa;
 }
 
 #searchProduct::placeholder,
-#searchInventory::placeholder {
+#searchInventory::placeholder,
+#searchInventoryToOrder::placeholder {
     color: #999;
 }
 
 /* Add product card style */
 .add-product-input-container,
 .modify-product-input-container,
-.modify-inventory-input-container {
+.modify-inventory-input-container,
+.add-order-input-container {
     width: 100%;
     box-sizing: border-box;
     padding: 12px 15px;
@@ -112,21 +116,25 @@ body {
 
 .add-product-input-container:focus,
 .modify-product-input-container:focus,
-.modify-inventory-input-container:focus {
+.modify-inventory-input-container:focus,
+.add-order-input-container:focus {
     border-color: #a78bfa;
     outline: none;
 }
 
 .add-product-input-container::placeholder,
 .modify-product-input-container::placeholder,
-.modify-inventory-input-container::placeholder {
+.modify-inventory-input-container::placeholder,
+.add-order-input-container::placeholder {
     color: #999;
 }
 
 /* Add and modify product and inventory form style */
 #addProductForm,
 .modifyProductForm,
-.modifyInventoryForm {
+.modifyInventoryForm,
+#addOrderForm,
+.OrderForm {
     display: flex;
     flex-direction: column;
     gap: 20px;
@@ -134,7 +142,9 @@ body {
 
 #addProductForm .form-row,
 .modifyProductForm .form-row,
-.modifyInventoryForm .form-row {
+.modifyInventoryForm .form-row,
+#addOrderForm .form-row,
+.OrderForm .form-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 20px;
@@ -142,7 +152,9 @@ body {
 
 #addProductForm .form-group,
 .modifyProductForm .form-group,
-.modifyInventoryForm .form-group {
+.modifyInventoryForm .form-group,
+#addOrderForm .form-group,
+.OrderForm .form-group {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -150,14 +162,18 @@ body {
 
 #addProductForm label,
 .modifyProductForm label,
-.modifyInventoryForm label {
+.modifyInventoryForm label,
+#addOrderForm label,
+.OrderForm label {
     color: #ccc;
     font-size: 14px;
 }
 
 #addProductForm button,
 .modifyProductForm button,
-.modifyInventoryForm button {
+.modifyInventoryForm button,
+#addOrderForm button,
+.OrderForm button {
     width: fit-content;
     padding: 12px 20px;
     font-weight: bold;
@@ -172,18 +188,23 @@ body {
 
 #addProductForm button:hover,
 .modifyProductForm button:hover,
-.modifyInventoryForm button:hover {
+.modifyInventoryForm button:hover,
+#addOrderForm button:hover,
+.OrderForm button:hover {
     background-color: #7c3aed;
 }
 
 #addProductMessage,
 .modifyProductMessage,
-.modifyInventoryMessage {
+.modifyInventoryMessage,
+#addOrderMessage,
+.addOrderItemMessage {
     align-self: flex-end;
     font-size: 14px;
 }
 
-.modifyProductForm button.delete-btn {
+.modifyProductForm button.delete-btn,
+.delete-order-btn {
     width: fit-content;
     padding: 12px 20px;
     font-weight: bold;
@@ -195,7 +216,8 @@ body {
     font-size: 15px;
 }
 
-.modifyProductForm button.delete-btn:hover {
+.modifyProductForm button.delete-btn:hover,
+.delete-order-btn:hover {
     background-color: #ed3a3a;
 }
 
@@ -205,7 +227,24 @@ body {
     gap: 10px;
 }
 
-/* Mobile responsive for navbar */
+/* button disabled style */
+button:disabled {
+    background-color: #d3d3d3;
+    color: #777;
+    border: 1px solid #bbb;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+button:disabled:hover {
+    background-color: #ffffff;
+    color: #cac9c9;
+    border: 1px solid #bbb;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Mobile responsive style*/
 @media (max-width: 768px) {
 
     .navbar {
@@ -241,7 +280,8 @@ body {
 
     #addProductForm .form-row,
     .modifyProductForm .form-row,
-    .modifyInventoryForm .form-row {
+    .modifyInventoryForm .form-row,
+    #addOrderForm .form-row {
         grid-template-columns: 1fr;
     }
 }

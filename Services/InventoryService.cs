@@ -44,6 +44,8 @@ namespace ERPStockMovement.Services
                     ProductId = inventory.ProductId,
                     ProductName = product?.Name ?? "Unknown Product",
                     ProductModel = product?.Model ?? "Unknown",
+                    ProductType = product?.Type ?? "Unknown",
+                    ProductPrice = product?.Price ?? 0m,
                     Quantity = inventory.Quantity
                 };
             }).ToList();
@@ -71,6 +73,8 @@ namespace ERPStockMovement.Services
                         ProductId = inventory.ProductId,
                         ProductName = product.Name,
                         ProductModel = product.Model,
+                        ProductType = product.Type,
+                        ProductPrice = product.Price,
                         Quantity = inventory.Quantity
                     };
                 }).ToList();

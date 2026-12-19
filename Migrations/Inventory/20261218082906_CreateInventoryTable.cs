@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace ERPStockMovement.Migrations.InventoryDb
+namespace ERPStockMovement.Migrations.Inventory
 {
     /// <inheritdoc />
     public partial class CreateInventoryTable : Migration

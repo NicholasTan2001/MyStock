@@ -36,6 +36,15 @@ async function loadPage(pageName) {
             getInventory();
         }
 
+        if (pageName === 'orders') {
+
+            inventoryToOrderSearch();
+            getInventoryToOrder();
+            renderCurrentOrder();
+            handleAddOrderItem();
+            handleConfirmOrder();
+        }
+
     }
     catch (error) {
 

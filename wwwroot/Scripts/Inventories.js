@@ -37,7 +37,9 @@ async function getInventory(searchName = "") {
 
                         <p>Model: ${inventory.productModel}</p>
 
-                        <p>Total Quantity: ${inventory.quantity}</p>
+                        <p>Type: ${inventory.productType}</p>
+
+                        <br>
 
                         <form class="modifyInventoryForm" data-id="${inventory.inventoryId}">
 
@@ -189,18 +191,6 @@ function modifyInventoryForm() {
 
                 message.textContent = result.message;
                 message.style.color = "#22c55e";
-
-                let reloadTimer;
-
-                clearTimeout(reloadTimer);
-
-                reloadTimer = setTimeout(() => {
-
-                    getInventory(
-                        document.getElementById("searchInventory").value.trim()
-                    );
-
-                }, 3000);
 
             }
             catch (error) {
