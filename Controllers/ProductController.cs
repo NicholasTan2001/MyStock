@@ -46,20 +46,22 @@ namespace ERPStockMovement.Controllers
             {
                 var newProduct = await _productService.AddProduct(product);
 
-                await _inventoryService.CreateInventory(newProduct.Id);
+                var newInventory = await _inventoryService.CreateInventory(newProduct.Id);
+
+                var updatedProduct = await _productService.UpdateInventoryId(
+                    newProduct.Id,
+                    newInventory.Id
+                );
 
                 return Ok(new
                 {
-                    message = "Product successfully added!",
-                    data = newProduct
+                    message = "Product and inventory successfully created!",
+                    data = updatedProduct
                 });
             }
             catch (ArgumentException ex)
             {
-                return BadRequest(new
-                {
-                    message = ex.Message
-                });
+                return BadRequest(new { message = ex.Message });
             }
         }
 
@@ -100,6 +102,26 @@ namespace ERPStockMovement.Controllers
         {
             try
             {
+                var products = await _productService.GetAllProducts();
+                var product = products.FirstOrDefault(p => p.Id == id);
+
+                if (product == null)
+                {
+                    return NotFound(new { message = "Product not found." });
+                }
+
+                int? inventoryId = product.InventoryId;
+
+                if (inventoryId.HasValue)
+                {
+                    var inventoryDeleted = await _inventoryService.DeleteInventory(inventoryId.Value);
+
+                    if (!inventoryDeleted)
+                    {
+                        return BadRequest(new { message = "Inventory not found. Product was not deleted." });
+                    }
+                }
+
                 var deleted = await _productService.DeleteProduct(id);
 
                 if (!deleted)
@@ -107,7 +129,10 @@ namespace ERPStockMovement.Controllers
                     return NotFound(new { message = "Product not found." });
                 }
 
-                return Ok(new { message = "Product successfully deleted!" });
+                return Ok(new
+                {
+                    message = "Product and inventory successfully deleted!"
+                });
             }
             catch (KeyNotFoundException ex)
             {

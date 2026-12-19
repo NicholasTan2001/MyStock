@@ -2,7 +2,7 @@
 
 <h3>Add New Orders</h3>
 
-<div class="product-card" style="margin-bottom: 30px;">
+<div class="product-card" style="margin-bottom: 45px;">
 
     <form id="addOrderForm">
 
@@ -31,7 +31,7 @@
                 <p>Price (RM): <span id="totalOrderPrice">0.00</span></p>
             </div>
 
-            <button type="submit">Confirm Order</button>
+            <button type="submit" id="confirmOrderButton">Confirm Order</button>
         </div>
 
         <div id="addOrderMessage"></div>
@@ -42,12 +42,12 @@
 
 <h4>Current Order List</h4>
 
-<div id="CurrentOrderList">
+<div id="CurrentOrderList" style="margin-bottom: 45px;">
     <p>Loading Current Orders...</p>
 </div>
 
 <div class="search-container">
-    <input type="text" id="searchInventoryToOrder" placeholder="Search inventory by product name..."
+    <input type=" text" id="searchInventoryToOrder" placeholder="Search inventory by product name..."
         autocomplete="off" />
 </div>
 

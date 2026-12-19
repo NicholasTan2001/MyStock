@@ -11,5 +11,8 @@ namespace ERPStockMovement.Services.Interfaces
         Task<List<InventoryProductDto>> SearchInventory(string name);
 
         Task<Inventory> UpdateQuantity(int id, InventoryQuantityUpdateDto request);
+
+        Task<bool> DeleteInventory(int id);
+
     }
 }

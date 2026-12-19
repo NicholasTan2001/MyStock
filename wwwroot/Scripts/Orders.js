@@ -145,98 +145,110 @@ function handleAddOrderItem() {
 
         const form = event.target;
 
-        const message = form.parentElement.querySelector(".addOrderItemMessage");
+        const addOrderButton = form.querySelector("button[type='submit']");
 
-        message.textContent = "";
+        if (addOrderButton.disabled) return;
 
-        const quantityInput = form.querySelector(
-            'input[name="quantityOrder"]'
-        );
+        addOrderButton.disabled = true;
+        addOrderButton.textContent = "Adding...";
 
-        const quantity = Number(quantityInput.value);
+        try {
 
-        const productId = Number(form.dataset.productId);
+            const message = form.querySelector(".addOrderItemMessage");
 
-        const availableQuantity = Number(
-            form.dataset.availableQuantity
-        );
+            message.textContent = "";
 
-        const productPrice = Number(form.dataset.productPrice);
+            const quantityInput = form.querySelector(
+                'input[name="quantityOrder"]'
+            );
 
-        if (
-            quantityInput.value.trim() === "" ||
-            !Number.isInteger(quantity) ||
-            quantity < 1 ||
-            quantity > availableQuantity
-        ) {
+            const quantity = Number(quantityInput.value);
+            const productId = Number(form.dataset.productId);
 
-            message.textContent =
-                `Please enter a quantity between 1 and ${availableQuantity}.`;
+            const availableQuantity = Number(
+                form.dataset.availableQuantity
+            );
 
-            message.style.color = "#ef4444";
+            const productPrice = Number(form.dataset.productPrice);
 
-            return;
-
-        }
-
-        const existingItem = currentOrderItems.find(
-            item => item.productId === productId
-        );
-
-        if (existingItem) {
-
-            const newQuantity = existingItem.quantity + quantity;
-
-            if (newQuantity > existingItem.availableQuantity) {
+            if (
+                quantityInput.value.trim() === "" ||
+                !Number.isInteger(quantity) ||
+                quantity < 1 ||
+                quantity > availableQuantity
+            ) {
 
                 message.textContent =
-                    "The requested quantity exceeds available inventory.";
+                    `Please enter a quantity between 1 and ${availableQuantity}.`;
 
                 message.style.color = "#ef4444";
 
                 return;
+            }
+
+            const existingItem = currentOrderItems.find(
+                item => item.productId === productId
+            );
+
+            if (existingItem) {
+
+                const newQuantity = existingItem.quantity + quantity;
+
+                if (newQuantity > existingItem.availableQuantity) {
+
+                    message.textContent =
+                        "The requested quantity exceeds available inventory.";
+
+                    message.style.color = "#ef4444";
+
+                    return;
+                }
+
+                existingItem.quantity = newQuantity;
+
+            } else {
+
+                currentOrderItems.push({
+
+                    inventoryId: Number(form.dataset.inventoryId),
+                    productId: productId,
+                    productName: form.dataset.productName,
+                    productModel: form.dataset.productModel,
+                    productType: form.dataset.productType,
+                    productPrice: productPrice,
+                    quantity: quantity,
+                    availableQuantity: availableQuantity
+
+                });
 
             }
 
-            existingItem.quantity = newQuantity;
+            message.textContent =
+                "Product successfully added to current order!";
 
-        } else {
-
-            currentOrderItems.push({
-
-                inventoryId: Number(form.dataset.inventoryId),
-
-                productId: productId,
-
-                productName: form.dataset.productName,
-
-                productModel: form.dataset.productModel,
-
-                productType: form.dataset.productType,
-
-                productPrice: productPrice,
-
-                quantity: quantity,
-
-                availableQuantity: availableQuantity
-
-            });
-
-        }
-
-        message.textContent =
-            "Product successfully added to current order!";
-
-        message.style.color = "#22c55e";
-
-        renderCurrentOrder();
-
-        setTimeout(() => {
+            message.style.color = "#22c55e";
 
             renderCurrentOrder();
-            message.textContent = "";
 
-        }, 3000);
+            setTimeout(() => {
+
+                renderCurrentOrder();
+                message.textContent = "";
+
+            }, 3000);
+
+        }
+        catch (error) {
+
+            console.error(error);
+
+        }
+        finally {
+
+            addOrderButton.disabled = false;
+            addOrderButton.textContent = "Add Order";
+
+        }
 
     });
 
@@ -316,6 +328,11 @@ function renderCurrentOrder() {
 
         button.addEventListener("click", function () {
 
+            if (this.disabled) return;
+
+            this.disabled = true;
+            this.textContent = "Removing";
+
             const index = Number(this.dataset.index);
 
             currentOrderItems.splice(index, 1);
@@ -332,11 +349,17 @@ function renderCurrentOrder() {
 /* Confirm and submit order function */
 function handleConfirmOrder() {
 
+    const confirmOrderButton = document.getElementById("confirmOrderButton");
+
     const orderForm = document.getElementById("addOrderForm");
 
     orderForm.addEventListener("submit", async function (event) {
 
         event.preventDefault();
+
+        if (confirmOrderButton.disabled) {
+            return;
+        }
 
         const message = document.getElementById("addOrderMessage");
 
@@ -384,6 +407,9 @@ function handleConfirmOrder() {
 
         try {
 
+            confirmOrderButton.disabled = true;
+            confirmOrderButton.textContent = "Confirming";
+
             const response = await fetch("/api/orders", {
 
                 method: "POST",
@@ -409,6 +435,14 @@ function handleConfirmOrder() {
 
             message.style.color = "#22c55e";
 
+            let refreshTimer;
+
+            clearTimeout(refreshTimer);
+
+            refreshTimer = setTimeout(() => {
+                message.textContent = "";
+            }, 3000);
+
             currentOrderItems = [];
 
             orderForm.reset();
@@ -427,7 +461,12 @@ function handleConfirmOrder() {
             console.error("Order error:", error);
 
             message.textContent = error.message;
+            message.style.color = "#ef4444";
 
+        } finally {
+
+            confirmOrderButton.disabled = false;
+            confirmOrderButton.textContent = "Confirm Order";
         }
 
     });
@@ -510,6 +549,10 @@ function handleViewOrder() {
 
         button.addEventListener("click", async function () {
 
+            if (this.disabled) return;
+
+            const viewOrderButton = this;
+
             const orderId = Number(this.dataset.orderId);
 
             const selectedOrderDetails =
@@ -526,6 +569,9 @@ function handleViewOrder() {
                 selectedOrderDetails.innerHTML = "";
                 return;
             }
+
+            viewOrderButton.disabled = true;
+            viewOrderButton.textContent = "Loading";
 
             selectedOrderDetails.innerHTML =
                 "<p>Loading selected order details...</p>";
@@ -591,6 +637,11 @@ function handleViewOrder() {
 
                 selectedOrderDetails.innerHTML =
                     `<p>${error.message}</p>`;
+            } finally {
+
+                viewOrderButton.disabled = false;
+                viewOrderButton.textContent = "View Order";
+
             }
 
         });
@@ -620,7 +671,7 @@ function handleDeleteOrder() {
             try {
 
                 this.disabled = true;
-                this.textContent = "Deleting...";
+                this.textContent = "Deleting";
 
                 const response = await fetch(`/api/orders/${orderId}`, {
                     method: "DELETE"

@@ -60,6 +60,22 @@ namespace ERPStockMovement.Services
             return await _productRepository.AddProduct(product);
         }
 
+        public async Task<Product?> UpdateInventoryId(int productId, int inventoryId)
+        {
+            var products = await _productRepository.GetAllProducts();
+
+            var product = products.FirstOrDefault(p => p.Id == productId);
+
+            if (product == null)
+            {
+                return null;
+            }
+
+            product.InventoryId = inventoryId;
+
+            return await _productRepository.UpdateProduct(productId, product);
+        }
+
         public async Task<Product?> UpdateProduct(int id, Product product)
         {
             if (string.IsNullOrWhiteSpace(product.Name))

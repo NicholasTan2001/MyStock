@@ -119,6 +119,11 @@ namespace ERPStockMovement.Services
 
             return updatedInventory;
         }
+
+        public async Task<bool> DeleteInventory(int id)
+        {
+            return await _inventoryRepository.DeleteInventory(id);
+        }
     }
 
 

@@ -50,5 +50,20 @@ namespace ERPStockMovement.Repositories
 
             return existingInventory;
         }
+
+        public async Task<bool> DeleteInventory(int id)
+        {
+            var inventory = await _context.Inventories.FindAsync(id);
+
+            if (inventory == null)
+            {
+                return false;
+            }
+
+            _context.Inventories.Remove(inventory);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
     }
 }

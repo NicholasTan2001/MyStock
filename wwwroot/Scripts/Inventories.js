@@ -126,9 +126,15 @@ function modifyInventoryForm() {
 
     forms.forEach(form => {
 
+        const modifyButton = form.querySelector("button[type='submit']");
+
         form.addEventListener("submit", async function (event) {
 
             event.preventDefault();
+
+            if (modifyButton.disabled) {
+                return;
+            }
 
             const inventoryId = form.dataset.id;
 
@@ -170,6 +176,9 @@ function modifyInventoryForm() {
 
             try {
 
+                modifyButton.disabled = true;
+                modifyButton.textContent = "Updating";
+
                 const response = await fetch(
                     `/api/inventories/${inventoryId}`,
                     {
@@ -191,6 +200,19 @@ function modifyInventoryForm() {
 
                 message.textContent = result.message;
                 message.style.color = "#22c55e";
+
+                let refreshTimer;
+
+                clearTimeout(refreshTimer);
+
+                refreshTimer = setTimeout(async () => {
+
+                    modifyButton.disabled = false;
+                    modifyButton.textContent = "Update Quantity";
+
+                    await getInventory();
+
+                }, 3000);
 
             }
             catch (error) {

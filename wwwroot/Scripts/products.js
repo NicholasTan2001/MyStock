@@ -79,7 +79,7 @@ async function getProducts(searchName = "") {
 
                                 <div class="btn-between-container">
                                     <button type="button" class="delete-btn"
-                                        onclick="deleteProduct(${product.id})">
+                                        onclick="deleteProduct(${product.id}, this)">
                                         Delete Product
                                     </button>
 
@@ -137,11 +137,17 @@ function productSearch() {
 /* Add product form function */
 function addProductForm() {
 
+    const addProductButton = document.getElementById("addProductButton");
+
     const addProductForm = document.getElementById("addProductForm");
 
     addProductForm.addEventListener("submit", async function (event) {
 
         event.preventDefault();
+
+        if (addProductButton.disabled) {
+            return;
+        }
 
         const message = document.getElementById("addProductMessage");
 
@@ -171,6 +177,9 @@ function addProductForm() {
 
         try {
 
+            addProductButton.disabled = true;
+            addProductButton.textContent = "Adding";
+
             const response = await fetch("/api/products", {
                 method: "POST",
                 headers: {
@@ -190,6 +199,14 @@ function addProductForm() {
             message.textContent = "Product successfully added!";
             message.style.color = "#22c55e";
 
+            let refreshTimer;
+
+            clearTimeout(refreshTimer);
+
+            refreshTimer = setTimeout(() => {
+                message.textContent = "";
+            }, 3000);
+
             addProductForm.reset();
 
             await getProducts();
@@ -201,6 +218,9 @@ function addProductForm() {
             message.style.color = "#ef4444";
 
             console.error("Error adding product:", error);
+        } finally {
+            addProductButton.disabled = false;
+            addProductButton.textContent = "Add Product";
         }
 
     });
@@ -273,6 +293,14 @@ function modifyProductForm() {
                 message.textContent = "Product successfully updated!";
                 message.style.color = "#22c55e";
 
+                let refreshTimer;
+
+                clearTimeout(refreshTimer);
+
+                refreshTimer = setTimeout(() => {
+                    message.textContent = "";
+                }, 3000);
+
             }
             catch (error) {
 
@@ -290,7 +318,7 @@ function modifyProductForm() {
 }
 
 /* Delete product function */
-async function deleteProduct(id) {
+async function deleteProduct(id, deleteButton) {
 
     const confirmDelete = confirm(
         "Are you sure you want to delete this product?"
@@ -301,6 +329,10 @@ async function deleteProduct(id) {
     }
 
     try {
+
+        deleteButton.disabled = true;
+        deleteButton.textContent = "Deleting";
+
         const response = await fetch(`/api/products/${id}`, {
             method: "DELETE"
         });
@@ -317,9 +349,18 @@ async function deleteProduct(id) {
             document.getElementById("searchProduct").value.trim()
         );
 
-    } catch (error) {
-        alert(error.message);
-        console.error("Error deleting product:", error);
     }
+    catch (error) {
+
+        alert(error.message);
+
+        console.error("Error deleting product:", error);
+
+        deleteButton.disabled = false;
+        deleteButton.textContent = "Delete Product";
+
+    }
+
 }
+
 
