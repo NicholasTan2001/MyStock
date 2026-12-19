@@ -35,17 +35,13 @@ async function getInventoryToOrder(searchName = "") {
 
                 output += `
                     <div class="product-card">
-
                         <p>ID: ${inventory.productId}</p>
                         <p>Name: ${inventory.productName}</p>
                         <p>Model: ${inventory.productModel}</p>
                         <p>Type: ${inventory.productType}</p>
                         <p>Price (RM): ${price.toFixed(2)}</p>
-
                         <br>
-
                         <p>Available Quantity: ${inventory.quantity}</p>
-
                         <form class="OrderForm"
                             data-inventory-id="${inventory.inventoryId}"
                             data-product-id="${inventory.productId}"
@@ -54,14 +50,10 @@ async function getInventoryToOrder(searchName = "") {
                             data-product-type="${inventory.productType}"
                             data-product-price="${price}"
                             data-available-quantity="${inventory.quantity}">
-
                             <div class="btn-between-container">
-
                                 <div class="form-row">
                                     <div class="form-group">
-
                                         <label>Quantity Order:</label>
-
                                         <input type="number"
                                             name="quantityOrder"
                                             style="width: 250%;"
@@ -72,26 +64,18 @@ async function getInventoryToOrder(searchName = "") {
                                             placeholder="Enter quantity"
                                             ${inventory.quantity <= 0 ? "disabled" : ""}
                                             required />
-
                                     </div>
                                 </div>
-
-
                                 <button type="submit"
                                         ${inventory.quantity <= 0 ? "disabled" : ""}>
                                         Add Order
                                 </button>
                             </div>
-
                             <div class="addOrderItemMessage"></div>
-
                         </form>
-
                     </div>
                 `;
-
             });
-
         }
 
         document.getElementById("inventoryToOrderList").innerHTML = output;
@@ -150,6 +134,7 @@ function handleAddOrderItem() {
         if (addOrderButton.disabled) return;
 
         addOrderButton.disabled = true;
+
         addOrderButton.textContent = "Adding...";
 
         try {
@@ -163,6 +148,7 @@ function handleAddOrderItem() {
             );
 
             const quantity = Number(quantityInput.value);
+
             const productId = Number(form.dataset.productId);
 
             const availableQuantity = Number(
@@ -171,12 +157,7 @@ function handleAddOrderItem() {
 
             const productPrice = Number(form.dataset.productPrice);
 
-            if (
-                quantityInput.value.trim() === "" ||
-                !Number.isInteger(quantity) ||
-                quantity < 1 ||
-                quantity > availableQuantity
-            ) {
+            if (quantityInput.value.trim() === "" || !Number.isInteger(quantity) || quantity < 1 || quantity > availableQuantity) {
 
                 message.textContent =
                     `Please enter a quantity between 1 and ${availableQuantity}.`;
@@ -186,9 +167,7 @@ function handleAddOrderItem() {
                 return;
             }
 
-            const existingItem = currentOrderItems.find(
-                item => item.productId === productId
-            );
+            const existingItem = currentOrderItems.find(item => item.productId === productId);
 
             if (existingItem) {
 
@@ -211,12 +190,19 @@ function handleAddOrderItem() {
                 currentOrderItems.push({
 
                     inventoryId: Number(form.dataset.inventoryId),
+
                     productId: productId,
+
                     productName: form.dataset.productName,
+
                     productModel: form.dataset.productModel,
+
                     productType: form.dataset.productType,
+
                     productPrice: productPrice,
+
                     quantity: quantity,
+
                     availableQuantity: availableQuantity
 
                 });
@@ -233,6 +219,7 @@ function handleAddOrderItem() {
             setTimeout(() => {
 
                 renderCurrentOrder();
+
                 message.textContent = "";
 
             }, 3000);
@@ -246,6 +233,7 @@ function handleAddOrderItem() {
         finally {
 
             addOrderButton.disabled = false;
+
             addOrderButton.textContent = "Add Order";
 
         }
@@ -254,7 +242,7 @@ function handleAddOrderItem() {
 
 }
 
-/* Display selected products and calculate totals */
+/* Display selected products and calculate totals function */
 function renderCurrentOrder() {
 
     const currentOrderList = document.getElementById("CurrentOrderList");
@@ -282,47 +270,30 @@ function renderCurrentOrder() {
             output += `
 
                 <div class="product-card">
-
                     <p>Product ID: ${item.productId}</p>
-
                     <p>Name: ${item.productName}</p>
-
                     <p>Model: ${item.productModel}</p>
-
                     <p>Type: ${item.productType}</p>
-
                     <p>Quantity: ${item.quantity}</p>
-
                     <p>Unit Price (RM): ${item.productPrice.toFixed(2)}</p>
-
                     <p>Total price (RM): ${subtotal.toFixed(2)}</p>
-
                     <div style="text-align: right;">
-
                         <button type="button"
                             class="delete-order-btn"
                             data-index="${index}">
                             Remove
                         </button>
-
                     </div>
-
                 </div>
-
             `;
-
         });
-
     }
 
     currentOrderList.innerHTML = output;
 
-    document.getElementById("totalOrderQuantity").textContent =
-        totalQuantity;
+    document.getElementById("totalOrderQuantity").textContent = totalQuantity;
 
-    document.getElementById("totalOrderPrice").textContent =
-        totalPrice.toFixed(2);
-
+    document.getElementById("totalOrderPrice").textContent = totalPrice.toFixed(2);
 
     currentOrderList.querySelectorAll(".delete-order-btn").forEach(button => {
 
@@ -331,6 +302,7 @@ function renderCurrentOrder() {
             if (this.disabled) return;
 
             this.disabled = true;
+
             this.textContent = "Removing";
 
             const index = Number(this.dataset.index);
@@ -370,6 +342,7 @@ function handleConfirmOrder() {
         if (orderName === "" || orderDetails === "") {
 
             message.textContent = "Please enter the order name and details.";
+
             message.style.color = "#ef4444";
 
             return;
@@ -379,6 +352,7 @@ function handleConfirmOrder() {
         if (currentOrderItems.length === 0) {
 
             message.textContent = "Please add at least one product to your order.";
+
             message.style.color = "#ef4444";
 
             return;
@@ -408,30 +382,24 @@ function handleConfirmOrder() {
         try {
 
             confirmOrderButton.disabled = true;
+
             confirmOrderButton.textContent = "Confirming";
 
             const response = await fetch("/api/orders", {
-
                 method: "POST",
-
                 headers: {
                     "Content-Type": "application/json"
                 },
-
                 body: JSON.stringify(orderData)
-
             });
 
             const result = await response.json();
 
             if (!response.ok) {
-
                 throw new Error(result.message || "Failed to create order.");
-
             }
 
-            message.textContent =
-                result.message || "Order successfully created!";
+            message.textContent = result.message || "Order successfully created!";
 
             message.style.color = "#22c55e";
 
@@ -451,9 +419,7 @@ function handleConfirmOrder() {
 
             getAllOrders();
 
-            getInventoryToOrder(
-                document.getElementById("searchInventoryToOrder").value.trim()
-            );
+            getInventoryToOrder(document.getElementById("searchInventoryToOrder").value.trim());
 
         }
         catch (error) {
@@ -461,11 +427,13 @@ function handleConfirmOrder() {
             console.error("Order error:", error);
 
             message.textContent = error.message;
+
             message.style.color = "#ef4444";
 
         } finally {
 
             confirmOrderButton.disabled = false;
+
             confirmOrderButton.textContent = "Confirm Order";
         }
 
@@ -480,6 +448,7 @@ async function getAllOrders() {
 
     try {
         const response = await fetch("/api/orders");
+
         const result = await response.json();
 
         if (!response.ok) {
@@ -487,8 +456,11 @@ async function getAllOrders() {
         }
 
         if (result.data.length === 0) {
+
             orderList.innerHTML = "<p>No orders found.</p>";
+
             return;
+
         }
 
         let output = "";
@@ -497,33 +469,26 @@ async function getAllOrders() {
 
             output += `
                 <div class="order-container">
-
                     <div class="product-card order-list-card">
-
                         <div>
                             <p>Order ID: ${order.id}</p>
                             <p>Name: ${order.name}</p>
                             <p>Details: ${order.details ?? ""}</p>
                         </div>
-
                         <div class="btn-between-container">
                         <button type="button"
                                 class="delete-order-btn"
                                 data-order-id="${order.id}">
                                 Delete Order
                             </button>
-                            
                             <button type="button"
                                 class="view-order-btn"
                                 data-order-id="${order.id}">
                                 View Order
                             </button>
                         </div>
-
                     </div>
-
                     <div class="selectedOrderDetails"></div>
-
                 </div>
             `;
         });
@@ -531,12 +496,16 @@ async function getAllOrders() {
         orderList.innerHTML = output;
 
         handleViewOrder();
+
         handleDeleteOrder();
 
     }
     catch (error) {
+
         console.error("Retrieve orders error:", error);
+
         orderList.innerHTML = `<p>${error.message}</p>`;
+
     }
 }
 
@@ -566,19 +535,23 @@ function handleViewOrder() {
             });
 
             if (selectedOrderDetails.innerHTML !== "") {
+
                 selectedOrderDetails.innerHTML = "";
+
                 return;
+
             }
 
             viewOrderButton.disabled = true;
+
             viewOrderButton.textContent = "Loading";
 
-            selectedOrderDetails.innerHTML =
-                "<p>Loading selected order details...</p>";
+            selectedOrderDetails.innerHTML = "<p>Loading selected order details...</p>";
 
             try {
 
                 const response = await fetch(`/api/orders/${orderId}`);
+
                 const result = await response.json();
 
                 if (!response.ok) {
@@ -595,28 +568,28 @@ function handleViewOrder() {
                 `;
 
                 let totalQuantity = 0;
+
                 let totalPrice = 0;
 
                 order.orderItems.forEach(item => {
 
                     const price = Number(item.price);
+
                     const subtotal = price * item.quantity;
 
                     totalQuantity += item.quantity;
+
                     totalPrice += subtotal;
 
                     output += `
                         <div class="product-card">
-
                             <p>Product ID: ${item.productId}</p>
                             <p>Name: ${item.productName}</p>
                             <p>Model: ${item.productModel}</p>
                             <p>Type: ${item.productType}</p>
-
                             <p>Unit Price: RM ${price.toFixed(2)}</p>
                             <p>Quantity: ${item.quantity}</p>
                             <p>Total Price (RM): ${subtotal.toFixed(2)}</p>
-
                         </div>
                     `;
                 });
@@ -637,9 +610,11 @@ function handleViewOrder() {
 
                 selectedOrderDetails.innerHTML =
                     `<p>${error.message}</p>`;
+
             } finally {
 
                 viewOrderButton.disabled = false;
+
                 viewOrderButton.textContent = "View Order";
 
             }
@@ -649,7 +624,7 @@ function handleViewOrder() {
     });
 }
 
-/* Delete selected order and restore inventory quantity */
+/* Delete selected order and restore inventory quantity function */
 function handleDeleteOrder() {
 
     const orderList = document.getElementById("ordersDetailsList");
@@ -660,9 +635,7 @@ function handleDeleteOrder() {
 
             const orderId = Number(this.dataset.orderId);
 
-            const confirmDelete = confirm(
-                `Are you sure you want to delete Order ID ${orderId}?`
-            );
+            const confirmDelete = confirm(`Are you sure you want to delete Order ID ${orderId}?`);
 
             if (!confirmDelete) {
                 return;
@@ -671,6 +644,7 @@ function handleDeleteOrder() {
             try {
 
                 this.disabled = true;
+
                 this.textContent = "Deleting";
 
                 const response = await fetch(`/api/orders/${orderId}`, {
@@ -691,9 +665,7 @@ function handleDeleteOrder() {
 
                 await getAllOrders();
 
-                await getInventoryToOrder(
-                    document.getElementById("searchInventoryToOrder").value.trim()
-                );
+                await getInventoryToOrder(document.getElementById("searchInventoryToOrder").value.trim());
 
             }
             catch (error) {
@@ -703,6 +675,7 @@ function handleDeleteOrder() {
                 alert(error.message);
 
                 this.disabled = false;
+
                 this.textContent = "Delete Order";
 
             }

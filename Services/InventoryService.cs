@@ -35,9 +35,7 @@ namespace ERPStockMovement.Services
 
             var result = inventories.Select(inventory =>
             {
-                var product = products.FirstOrDefault(
-                    p => p.Id == inventory.ProductId
-                );
+                var product = products.FirstOrDefault(p => p.Id == inventory.ProductId);
 
                 return new InventoryProductDto
                 {
@@ -64,9 +62,7 @@ namespace ERPStockMovement.Services
                 .Where(i => products.Any(p => p.Id == i.ProductId))
                 .Select(inventory =>
                 {
-                    var product = products.First(
-                        p => p.Id == inventory.ProductId
-                    );
+                    var product = products.First(p => p.Id == inventory.ProductId);
 
                     return new InventoryProductDto
                     {
@@ -94,28 +90,23 @@ namespace ERPStockMovement.Services
                 throw new KeyNotFoundException("Inventory not found.");
             }
 
-            if (!request.CurrentQuantity.HasValue ||
-                !request.ModifyQuantity.HasValue)
+            if (!request.CurrentQuantity.HasValue || !request.ModifyQuantity.HasValue)
             {
                 throw new ArgumentException("Please enter both quantities.");
             }
 
-            int newQuantity = request.CurrentQuantity.Value
-                              + request.ModifyQuantity.Value;
+            int newQuantity = request.CurrentQuantity.Value + request.ModifyQuantity.Value;
 
             if (newQuantity < 0)
             {
-                throw new ArgumentException(
-                    "Update failed! Inventory quantity cannot be less than 0."
-                );
+                throw new ArgumentException("Update failed! Inventory quantity cannot be less than 0.");
             }
 
             inventory.Quantity = newQuantity;
 
             try
             {
-                var updatedInventory =
-                    await _inventoryRepository.UpdateInventory(inventory);
+                var updatedInventory = await _inventoryRepository.UpdateInventory(inventory);
 
                 if (updatedInventory == null)
                 {
@@ -126,9 +117,7 @@ namespace ERPStockMovement.Services
             }
             catch (DbUpdateConcurrencyException)
             {
-                throw new ArgumentException(
-                    "Inventory was updated by another user. Please refresh and try again."
-                );
+                throw new ArgumentException("Inventory was updated by another user. Please refresh and try again.");
             }
         }
         public async Task<bool> DeleteInventory(int id)

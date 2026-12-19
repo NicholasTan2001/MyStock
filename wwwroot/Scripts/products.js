@@ -27,18 +27,13 @@ async function getProducts(searchName = "") {
 
                 output += `
                         <div class="product-card">
-
                             <form class="modifyProductForm" data-id="${product.id}">
-
                                 <p>ID: ${product.id}</p>
-
                                 <!-- Store RowVersion for concurrency checking -->
                                 <input type="hidden"
                                     name="rowVersion"
                                     value="${product.rowVersion ?? ""}" />
-
                                 <div class="form-row">
-
                                     <div class="form-group">
                                         <label>Name:</label>
                                         <input type="text"
@@ -47,7 +42,6 @@ async function getProducts(searchName = "") {
                                             value="${product.name ?? ""}"
                                             required />
                                     </div>
-
                                     <div class="form-group">
                                         <label>Type:</label>
                                         <input type="text"
@@ -56,11 +50,8 @@ async function getProducts(searchName = "") {
                                             value="${product.type ?? ""}"
                                             required />
                                     </div>
-
                                 </div>
-
                                 <div class="form-row">
-
                                     <div class="form-group">
                                         <label>Model:</label>
                                         <input type="text"
@@ -69,7 +60,6 @@ async function getProducts(searchName = "") {
                                             value="${product.model ?? ""}"
                                             required />
                                     </div>
-
                                     <div class="form-group">
                                         <label>Price (RM):</label>
                                         <input type="number"
@@ -82,24 +72,17 @@ async function getProducts(searchName = "") {
                                     </div>
 
                                 </div>
-
                                 <div class="btn-between-container">
-
                                     <button type="button" class="delete-btn"
                                         onclick="deleteProduct(${product.id}, this)">
                                         Delete Product
                                     </button>
-
                                     <button type="submit">Modify Product</button>
-
                                 </div>
-
                                 <div class="modifyProductMessage"></div>
-
                             </form>
-
                         </div>
-        `;
+                    `;
 
             });
 
@@ -114,8 +97,7 @@ async function getProducts(searchName = "") {
 
         console.error("Error:", error);
 
-        document.getElementById("productList").innerHTML =
-            "<p>Failed to load products.</p>";
+        document.getElementById("productList").innerHTML = "<p>Failed to load products.</p>";
 
     }
 
@@ -160,32 +142,41 @@ function addProductForm() {
         const message = document.getElementById("addProductMessage");
 
         const product = {
+
             name: document.getElementById("productName").value.trim(),
+
             type: document.getElementById("productType").value.trim(),
+
             model: document.getElementById("productModel").value.trim(),
+
             price: Number(document.getElementById("productPrice").value)
+
         };
 
-        if (
-            product.name === "" ||
-            product.type === "" ||
-            product.model === "" ||
-            document.getElementById("productPrice").value.trim() === ""
-        ) {
+        if (product.name === "" || product.type === "" || product.model === "" || document.getElementById("productPrice").value.trim() === "") {
+
             message.textContent = "Please fill in all fields.";
+
             message.style.color = "#ef4444";
+
             return;
+
         }
 
         if (!Number.isFinite(product.price) || product.price <= 0) {
+
             message.textContent = "Price must be greater than 0.";
+
             message.style.color = "#ef4444";
+
             return;
+
         }
 
         try {
 
             addProductButton.disabled = true;
+
             addProductButton.textContent = "Adding";
 
             const response = await fetch("/api/products", {
@@ -205,6 +196,7 @@ function addProductForm() {
             }
 
             message.textContent = "Product successfully added!";
+
             message.style.color = "#22c55e";
 
             let refreshTimer;
@@ -223,12 +215,17 @@ function addProductForm() {
         catch (error) {
 
             message.textContent = error.message;
+
             message.style.color = "#ef4444";
 
             console.error("Error adding product:", error);
+
         } finally {
+
             addProductButton.disabled = false;
+
             addProductButton.textContent = "Add Product";
+
         }
 
     });
@@ -245,36 +242,40 @@ function modifyProductForm() {
 
             event.preventDefault();
 
-            const rowVersion = form.querySelector(
-                '[name="rowVersion"]'
-            ).value;
+            const rowVersion = form.querySelector('[name="rowVersion"]').value;
 
             const productId = form.dataset.id;
 
             const message = form.querySelector(".modifyProductMessage");
 
             const name = form.querySelector('[name="name"]').value.trim();
+
             const type = form.querySelector('[name="type"]').value.trim();
+
             const model = form.querySelector('[name="model"]').value.trim();
+
             const priceValue = form.querySelector('[name="price"]').value.trim();
 
-            if (
-                name === "" ||
-                type === "" ||
-                model === "" ||
-                priceValue === ""
-            ) {
+            if (name === "" || type === "" || model === "" || priceValue === "") {
+
                 message.textContent = "Update failed! Please fill in all fields.";
+
                 message.style.color = "#ef4444";
+
                 return;
+
             }
 
             const price = Number(priceValue);
 
             if (!Number.isFinite(price) || price <= 0) {
+
                 message.textContent = "Update failed! Price must be greater than 0.";
+
                 message.style.color = "#ef4444";
+
                 return;
+
             }
 
             const product = {
@@ -304,6 +305,7 @@ function modifyProductForm() {
                 }
 
                 message.textContent = "Product successfully updated!";
+
                 message.style.color = "#22c55e";
 
                 if (result.data && result.data.rowVersion) {
@@ -323,6 +325,7 @@ function modifyProductForm() {
             catch (error) {
 
                 message.textContent = error.message;
+
                 message.style.color = "#ef4444";
 
                 console.error("Error updating product:", error);
@@ -338,9 +341,7 @@ function modifyProductForm() {
 /* Delete product function */
 async function deleteProduct(id, deleteButton) {
 
-    const confirmDelete = confirm(
-        "Are you sure you want to delete this product?"
-    );
+    const confirmDelete = confirm("Are you sure you want to delete this product?");
 
     if (!confirmDelete) {
         return;
@@ -349,6 +350,7 @@ async function deleteProduct(id, deleteButton) {
     try {
 
         deleteButton.disabled = true;
+
         deleteButton.textContent = "Deleting";
 
         const response = await fetch(`/api/products/${id}`, {
@@ -375,6 +377,7 @@ async function deleteProduct(id, deleteButton) {
         console.error("Error deleting product:", error);
 
         deleteButton.disabled = false;
+
         deleteButton.textContent = "Delete Product";
 
     }

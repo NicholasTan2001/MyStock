@@ -9,10 +9,7 @@ namespace ERPStockMovement.Services
         private readonly IOrderService _orderService;
         private readonly IInventoryService _inventoryService;
 
-        public DashboardService(
-            IProductService productService,
-            IOrderService orderService,
-            IInventoryService inventoryService)
+        public DashboardService(IProductService productService, IOrderService orderService, IInventoryService inventoryService)
         {
             _productService = productService;
             _orderService = orderService;

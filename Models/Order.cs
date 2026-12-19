@@ -21,7 +21,6 @@ namespace ERPStockMovement.Models
 
         public DateTime? UpdatedAt { get; set; }
 
-        public ICollection<OrderItem> OrderItems { get; set; }
-            = new List<OrderItem>();
+        public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
     }
 }

@@ -16,8 +16,7 @@ namespace ERPStockMovement.Services
         {
             var orders = await _orderRepository.GetAllOrders();
 
-            return orders.Any(order =>
-                order.OrderItems.Any(item => item.ProductId == productId));
+            return orders.Any(order => order.OrderItems.Any(item => item.ProductId == productId));
         }
     }
 }

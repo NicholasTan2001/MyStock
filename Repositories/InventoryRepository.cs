@@ -61,6 +61,7 @@ namespace ERPStockMovement.Repositories
             }
 
             _context.Inventories.Remove(inventory);
+
             await _context.SaveChangesAsync();
 
             return true;

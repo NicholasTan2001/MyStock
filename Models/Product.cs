@@ -25,6 +25,7 @@ namespace ERPStockMovement.Models
         [Range(0.01, 999999999)]
         [Column(TypeName = "decimal(18,2)")]
         public decimal Price { get; set; }
+
         public int? InventoryId { get; set; }
 
         public DateTime CreatedAt { get; set; }

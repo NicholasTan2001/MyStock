@@ -26,14 +26,12 @@ namespace ERPStockMovement.Controllers
         {
             if (string.IsNullOrWhiteSpace(name))
             {
-                var allProducts =
-                    await _productService.GetAllProducts();
+                var allProducts = await _productService.GetAllProducts();
 
                 return Ok(allProducts);
             }
 
-            var products =
-                await _productService.SearchProducts(name.Trim());
+            var products = await _productService.SearchProducts(name.Trim());
 
             return Ok(products);
         }
@@ -48,10 +46,7 @@ namespace ERPStockMovement.Controllers
 
                 var newInventory = await _inventoryService.CreateInventory(newProduct.Id);
 
-                var updatedProduct = await _productService.UpdateInventoryId(
-                    newProduct.Id,
-                    newInventory.Id
-                );
+                var updatedProduct = await _productService.UpdateInventoryId(newProduct.Id, newInventory.Id);
 
                 return Ok(new
                 {
@@ -67,9 +62,7 @@ namespace ERPStockMovement.Controllers
 
         // PUT: api/products/{id}
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateProduct(
-            int id,
-            ProductUpdateDto product)
+        public async Task<IActionResult> UpdateProduct(int id, ProductUpdateDto product)
         {
             try
             {
@@ -105,6 +98,7 @@ namespace ERPStockMovement.Controllers
             try
             {
                 var products = await _productService.GetAllProducts();
+
                 var product = products.FirstOrDefault(p => p.Id == id);
 
                 if (product == null)

@@ -14,7 +14,9 @@ async function getDashboardSummary() {
         const dashboard = result.data;
 
         const totalProductsElement = document.getElementById("totalProducts");
+
         const totalOrdersElement = document.getElementById("totalOrders");
+
         const totalStockElement = document.getElementById("totalStock");
 
         if (totalProductsElement) {

@@ -31,9 +31,7 @@ namespace ERPStockMovement.Repositories
                       (sqlException.Number == 2601 ||
                        sqlException.Number == 2627))
             {
-                throw new ArgumentException(
-                    "This order already exists. Order Name and Details must be unique."
-                );
+                throw new ArgumentException("This order already exists. Order Name and Details must be unique.");
             }
         }
 

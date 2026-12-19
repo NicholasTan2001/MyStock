@@ -20,9 +20,7 @@ async function getInventory(searchName = "") {
         let output = "";
 
         if (inventories.length === 0) {
-
             output = "<p>No inventory records found.</p>";
-
         }
         else {
 
@@ -30,21 +28,13 @@ async function getInventory(searchName = "") {
 
                 output += `
                     <div class="product-card">
-
                         <p>ID: ${inventory.productId}</p>
-
                         <p>Name: ${inventory.productName}</p>
-
                         <p>Model: ${inventory.productModel}</p>
-
                         <p>Type: ${inventory.productType}</p>
-
                         <br>
-
                         <form class="modifyInventoryForm" data-id="${inventory.inventoryId}">
-
                             <div class="form-row">
-
                                 <div class="form-group">
                                     <label>Current Quantity:</label>
                                     <input type="number"
@@ -55,7 +45,6 @@ async function getInventory(searchName = "") {
                                         placeholder="Enter new quantity" 
                                         required/>
                                 </div>
-
                                 <div class="form-group">
                                     <label>Modify Quantity (+/-):</label>
                                     <input type="number"
@@ -65,13 +54,9 @@ async function getInventory(searchName = "") {
                                         placeholder="e.g. 20 or -10" 
                                         required/>
                                 </div>
-
                             </div>
-
                             <button type="submit">Update Quantity</button>
-
                             <div class="modifyInventoryMessage"></div>
-
                         </form>
                     </div>
                 `;
@@ -149,34 +134,51 @@ function modifyInventoryForm() {
             ).value.trim();
 
             if (currentValue === "" || modifyValue === "") {
+
                 message.textContent = "Please enter both quantities.";
+
                 message.style.color = "#ef4444";
+
                 return;
+
             }
 
             const currentQuantity = Number(currentValue);
+
             const modifyQuantity = Number(modifyValue);
 
             if (!Number.isInteger(currentQuantity) || currentQuantity < 0) {
+
                 message.textContent = "Current quantity must be a non-negative whole number.";
+
                 message.style.color = "#ef4444";
+
                 return;
+
             }
 
             if (!Number.isInteger(modifyQuantity)) {
+
                 message.textContent = "Modify quantity must be a whole number.";
+
                 message.style.color = "#ef4444";
+
                 return;
+
             }
 
             const requestData = {
+
                 currentQuantity: currentQuantity,
+
                 modifyQuantity: modifyQuantity
+
             };
 
             try {
 
                 modifyButton.disabled = true;
+
                 modifyButton.textContent = "Updating";
 
                 const response = await fetch(
@@ -199,6 +201,7 @@ function modifyInventoryForm() {
                 }
 
                 message.textContent = result.message;
+
                 message.style.color = "#22c55e";
 
                 let refreshTimer;
@@ -208,6 +211,7 @@ function modifyInventoryForm() {
                 refreshTimer = setTimeout(async () => {
 
                     modifyButton.disabled = false;
+
                     modifyButton.textContent = "Update Quantity";
 
                     await getInventory();
@@ -218,6 +222,7 @@ function modifyInventoryForm() {
             catch (error) {
 
                 message.textContent = error.message;
+
                 message.style.color = "#ef4444";
 
                 console.error("Error updating inventory:", error);

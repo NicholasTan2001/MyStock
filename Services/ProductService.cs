@@ -14,7 +14,6 @@ namespace ERPStockMovement.Services
         {
             _productRepository = productRepository;
             _ProductOrderValidationService = ProductOrderValidationService;
-
         }
 
         public async Task<List<Product>> GetAllProducts()
@@ -79,9 +78,7 @@ namespace ERPStockMovement.Services
 
             if (product.RowVersion == null || product.RowVersion.Length == 0)
             {
-                throw new ArgumentException(
-                    "Product version is missing. Please refresh and try again."
-                );
+                throw new ArgumentException("Product version is missing. Please refresh and try again.");
             }
 
             if (product.Price <= 0)
@@ -97,9 +94,7 @@ namespace ERPStockMovement.Services
             }
             catch (DbUpdateConcurrencyException)
             {
-                throw new ArgumentException(
-                    "Product details were updated by another user. Please refresh and try again."
-                );
+                throw new ArgumentException("Product details were updated by another user. Please refresh and try again.");
             }
         }
 
@@ -118,8 +113,7 @@ namespace ERPStockMovement.Services
 
             if (isProductUsed)
             {
-                throw new ArgumentException(
-                    "Cannot delete this product because it is associated with an existing order.");
+                throw new ArgumentException("Cannot delete this product because it is associated with an existing order.");
             }
 
             return await _productRepository.DeleteProduct(product);
