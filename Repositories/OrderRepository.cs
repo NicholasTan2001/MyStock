@@ -1,6 +1,8 @@
 using ERPStockMovement.Data;
 using ERPStockMovement.Models;
 using ERPStockMovement.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
 
 namespace ERPStockMovement.Repositories
 {
@@ -20,6 +22,30 @@ namespace ERPStockMovement.Repositories
             await _context.SaveChangesAsync();
 
             return order;
+        }
+
+        public async Task<List<Order>> GetAllOrders()
+        {
+            return await _context.Orders
+                .Include(o => o.OrderItems)
+                .OrderBy(o => o.Id)
+                .ToListAsync();
+        }
+
+        public async Task<Order?> GetOrderById(int id)
+        {
+            return await _context.Orders
+                .Include(o => o.OrderItems)
+                .FirstOrDefaultAsync(o => o.Id == id);
+        }
+
+        public async Task<bool> DeleteOrder(Order order)
+        {
+            _context.Orders.Remove(order);
+
+            await _context.SaveChangesAsync();
+
+            return true;
         }
     }
 }

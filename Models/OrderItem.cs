@@ -17,6 +17,13 @@ namespace ERPStockMovement.Models
         public int Quantity { get; set; }
 
         [Required]
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal Price { get; set; }
+
+        [Required]
+        public int InventoryId { get; set; }
+
+        [Required]
         public int OrderId { get; set; }
 
         public DateTime CreatedAt { get; set; }

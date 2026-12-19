@@ -43,6 +43,8 @@ async function loadPage(pageName) {
             renderCurrentOrder();
             handleAddOrderItem();
             handleConfirmOrder();
+            getAllOrders();
+            handleViewOrder();
         }
 
     }

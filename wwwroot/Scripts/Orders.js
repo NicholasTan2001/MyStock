@@ -64,12 +64,12 @@ async function getInventoryToOrder(searchName = "") {
 
                                         <input type="number"
                                             name="quantityOrder"
-                                            style="width: 200%;"
+                                            style="width: 250%;"
                                             class="add-order-input-container"
                                             min="1"
                                             max="${inventory.quantity}"
                                             value="0"
-                                            placeholder="Enter quantity to order"
+                                            placeholder="Enter quantity"
                                             ${inventory.quantity <= 0 ? "disabled" : ""}
                                             required />
 
@@ -131,7 +131,6 @@ function inventoryToOrderSearch() {
 
 
 /* Add selected inventory product to CurrentOrderList function*/
-
 function handleAddOrderItem() {
 
     const inventoryList = document.getElementById("inventoryToOrderList");
@@ -371,9 +370,13 @@ function handleConfirmOrder() {
 
             orderItems: currentOrderItems.map(item => ({
 
+                inventoryId: item.inventoryId,
+
                 productId: item.productId,
 
-                quantity: item.quantity
+                quantity: item.quantity,
+
+                price: item.productPrice
 
             }))
 
@@ -412,6 +415,8 @@ function handleConfirmOrder() {
 
             renderCurrentOrder();
 
+            getAllOrders();
+
             getInventoryToOrder(
                 document.getElementById("searchInventoryToOrder").value.trim()
             );
@@ -424,6 +429,234 @@ function handleConfirmOrder() {
             message.textContent = error.message;
 
         }
+
+    });
+
+}
+
+/* Retrieve all orders function */
+async function getAllOrders() {
+
+    const orderList = document.getElementById("ordersDetailsList");
+
+    try {
+        const response = await fetch("/api/orders");
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Failed to retrieve orders.");
+        }
+
+        if (result.data.length === 0) {
+            orderList.innerHTML = "<p>No orders found.</p>";
+            return;
+        }
+
+        let output = "";
+
+        result.data.forEach(order => {
+
+            output += `
+                <div class="order-container">
+
+                    <div class="product-card order-list-card">
+
+                        <div>
+                            <p>Order ID: ${order.id}</p>
+                            <p>Name: ${order.name}</p>
+                            <p>Details: ${order.details ?? ""}</p>
+                        </div>
+
+                        <div class="btn-between-container">
+                        <button type="button"
+                                class="delete-order-btn"
+                                data-order-id="${order.id}">
+                                Delete Order
+                            </button>
+                            
+                            <button type="button"
+                                class="view-order-btn"
+                                data-order-id="${order.id}">
+                                View Order
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <div class="selectedOrderDetails"></div>
+
+                </div>
+            `;
+        });
+
+        orderList.innerHTML = output;
+
+        handleViewOrder();
+        handleDeleteOrder();
+
+    }
+    catch (error) {
+        console.error("Retrieve orders error:", error);
+        orderList.innerHTML = `<p>${error.message}</p>`;
+    }
+}
+
+/* Retrieve selected order details function */
+function handleViewOrder() {
+
+    const orderList = document.getElementById("ordersDetailsList");
+
+    orderList.querySelectorAll(".view-order-btn").forEach(button => {
+
+        button.addEventListener("click", async function () {
+
+            const orderId = Number(this.dataset.orderId);
+
+            const selectedOrderDetails =
+                this.closest(".order-container")
+                    .querySelector(".selectedOrderDetails");
+
+            orderList.querySelectorAll(".selectedOrderDetails").forEach(details => {
+                if (details !== selectedOrderDetails) {
+                    details.innerHTML = "";
+                }
+            });
+
+            if (selectedOrderDetails.innerHTML !== "") {
+                selectedOrderDetails.innerHTML = "";
+                return;
+            }
+
+            selectedOrderDetails.innerHTML =
+                "<p>Loading selected order details...</p>";
+
+            try {
+
+                const response = await fetch(`/api/orders/${orderId}`);
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.message || "Failed to retrieve order details."
+                    );
+                }
+
+                const order = result.data;
+
+                let output = `
+                    <div class="product-card">
+                        <h4>Products Ordered</h4>
+                `;
+
+                let totalQuantity = 0;
+                let totalPrice = 0;
+
+                order.orderItems.forEach(item => {
+
+                    const price = Number(item.price);
+                    const subtotal = price * item.quantity;
+
+                    totalQuantity += item.quantity;
+                    totalPrice += subtotal;
+
+                    output += `
+                        <div class="product-card">
+
+                            <p>Product ID: ${item.productId}</p>
+                            <p>Name: ${item.productName}</p>
+                            <p>Model: ${item.productModel}</p>
+                            <p>Type: ${item.productType}</p>
+
+                            <p>Unit Price: RM ${price.toFixed(2)}</p>
+                            <p>Quantity: ${item.quantity}</p>
+                            <p>Total Price (RM): ${subtotal.toFixed(2)}</p>
+
+                        </div>
+                    `;
+                });
+
+                output += `
+                        <hr>
+                        <p>Total Quantity: ${totalQuantity}</p>
+                        <p>Total Price (RM): ${totalPrice.toFixed(2)}</p>
+                    </div>
+                `;
+
+                selectedOrderDetails.innerHTML = output;
+
+            }
+            catch (error) {
+
+                console.error("View order error:", error);
+
+                selectedOrderDetails.innerHTML =
+                    `<p>${error.message}</p>`;
+            }
+
+        });
+
+    });
+}
+
+/* Delete selected order and restore inventory quantity */
+function handleDeleteOrder() {
+
+    const orderList = document.getElementById("ordersDetailsList");
+
+    orderList.querySelectorAll(".delete-order-btn").forEach(button => {
+
+        button.addEventListener("click", async function () {
+
+            const orderId = Number(this.dataset.orderId);
+
+            const confirmDelete = confirm(
+                `Are you sure you want to delete Order ID ${orderId}?`
+            );
+
+            if (!confirmDelete) {
+                return;
+            }
+
+            try {
+
+                this.disabled = true;
+                this.textContent = "Deleting...";
+
+                const response = await fetch(`/api/orders/${orderId}`, {
+                    method: "DELETE"
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.message || "Failed to delete order."
+                    );
+                }
+
+                alert(
+                    result.message || "Order successfully deleted!"
+                );
+
+                await getAllOrders();
+
+                await getInventoryToOrder(
+                    document.getElementById("searchInventoryToOrder").value.trim()
+                );
+
+            }
+            catch (error) {
+
+                console.error("Delete order error:", error);
+
+                alert(error.message);
+
+                this.disabled = false;
+                this.textContent = "Delete Order";
+
+            }
+
+        });
 
     });
 

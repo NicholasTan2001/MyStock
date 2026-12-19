@@ -15,6 +15,7 @@ namespace ERPStockMovement.Controllers
             _orderService = orderService;
         }
 
+        // POST: api/orders
         [HttpPost]
         public async Task<IActionResult> CreateOrder([FromBody] OrderAddDto request)
         {
@@ -29,6 +30,69 @@ namespace ERPStockMovement.Controllers
                 });
             }
             catch (ArgumentException ex)
+            {
+                return BadRequest(new
+                {
+                    message = ex.Message
+                });
+            }
+        }
+
+        // GET: api/orders
+        [HttpGet]
+        public async Task<IActionResult> GetAllOrders()
+        {
+            var orders = await _orderService.GetAllOrders();
+
+            return Ok(new
+            {
+                message = "Orders successfully retrieved!",
+                data = orders
+            });
+        }
+
+        // GET: api/orders/{id}
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetOrderById(int id)
+        {
+            var order = await _orderService.GetOrderById(id);
+
+            if (order == null)
+            {
+                return NotFound(new
+                {
+                    message = "Order not found."
+                });
+            }
+
+            return Ok(new
+            {
+                message = "Order successfully retrieved!",
+                data = order
+            });
+        }
+
+        // DELETE: api/orders/{id}
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> DeleteOrder(int id)
+        {
+            try
+            {
+                await _orderService.DeleteOrder(id);
+
+                return Ok(new
+                {
+                    message = "Order and its items successfully deleted. Inventory quantities restored."
+                });
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new
+                {
+                    message = ex.Message
+                });
+            }
+            catch (Exception ex)
             {
                 return BadRequest(new
                 {
