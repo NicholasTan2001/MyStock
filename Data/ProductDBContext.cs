@@ -21,6 +21,16 @@ namespace ERPStockMovement.Data
             modelBuilder.Entity<Product>()
                 .Property(p => p.CreatedAt)
                 .HasDefaultValueSql("SYSUTCDATETIME()");
+
+            modelBuilder.Entity<Product>()
+            .HasIndex(p => new
+            {
+                p.Name,
+                p.Type,
+                p.Model
+            })
+            .IsUnique();
+
         }
     }
 }

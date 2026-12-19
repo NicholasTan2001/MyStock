@@ -289,7 +289,7 @@ function modifyProductForm() {
 
 }
 
-/* Delete product function*/
+/* Delete product function */
 async function deleteProduct(id) {
 
     const confirmDelete = confirm(
@@ -311,7 +311,7 @@ async function deleteProduct(id) {
             throw new Error(result.message || "Failed to delete product.");
         }
 
-        alert("Product successfully deleted!");
+        alert(result.message || "Product successfully deleted!");
 
         await getProducts(
             document.getElementById("searchProduct").value.trim()

@@ -7,10 +7,13 @@ namespace ERPStockMovement.Services
     public class ProductService : IProductService
     {
         private readonly IProductRepository _productRepository;
+        private readonly IProductOrderValidationService _ProductOrderValidationService;
 
-        public ProductService(IProductRepository productRepository)
+        public ProductService(IProductRepository productRepository, IProductOrderValidationService ProductOrderValidationService)
         {
             _productRepository = productRepository;
+            _ProductOrderValidationService = ProductOrderValidationService;
+
         }
 
         public async Task<List<Product>> GetAllProducts()
@@ -41,6 +44,19 @@ namespace ERPStockMovement.Services
             product.Type = product.Type.Trim();
             product.Model = product.Model.Trim();
 
+            var products = await _productRepository.GetAllProducts();
+
+            var existingProduct = products.FirstOrDefault(p =>
+                p.Name.Trim().ToLower() == product.Name.Trim().ToLower() &&
+                p.Type.Trim().ToLower() == product.Type.Trim().ToLower() &&
+                p.Model.Trim().ToLower() == product.Model.Trim().ToLower()
+            );
+
+            if (existingProduct != null)
+            {
+                throw new ArgumentException("This product already exists.");
+            }
+
             return await _productRepository.AddProduct(product);
         }
 
@@ -67,7 +83,24 @@ namespace ERPStockMovement.Services
 
         public async Task<bool> DeleteProduct(int id)
         {
-            return await _productRepository.DeleteProduct(id);
+            var products = await _productRepository.GetAllProducts();
+
+            var product = products.FirstOrDefault(p => p.Id == id);
+
+            if (product == null)
+            {
+                throw new KeyNotFoundException("Product not found.");
+            }
+
+            bool isProductUsed = await _ProductOrderValidationService.IsProductUsed(id);
+
+            if (isProductUsed)
+            {
+                throw new ArgumentException(
+                    "Cannot delete this product because it is associated with an existing order.");
+            }
+
+            return await _productRepository.DeleteProduct(product);
         }
     }
 }

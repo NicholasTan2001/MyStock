@@ -58,6 +58,9 @@ namespace ERPStockMovement.Migrations.Product
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Name", "Type", "Model")
+                        .IsUnique();
+
                     b.ToTable("Products");
                 });
 #pragma warning restore 612, 618

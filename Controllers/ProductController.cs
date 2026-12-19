@@ -98,14 +98,25 @@ namespace ERPStockMovement.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteProduct(int id)
         {
-            var deleted = await _productService.DeleteProduct(id);
-
-            if (!deleted)
+            try
             {
-                return NotFound(new { message = "Product not found." });
-            }
+                var deleted = await _productService.DeleteProduct(id);
 
-            return Ok(new { message = "Product successfully deleted!" });
+                if (!deleted)
+                {
+                    return NotFound(new { message = "Product not found." });
+                }
+
+                return Ok(new { message = "Product successfully deleted!" });
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
         }
     }
 }

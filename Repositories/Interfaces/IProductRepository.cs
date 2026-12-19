@@ -12,6 +12,6 @@ namespace ERPStockMovement.Repositories.Interfaces
 
         Task<Product?> UpdateProduct(int id, Product product);
 
-        Task<bool> DeleteProduct(int id);
+        Task<bool> DeleteProduct(Product product);
     }
 }

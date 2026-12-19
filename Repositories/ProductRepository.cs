@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using ERPStockMovement.Data;
 using ERPStockMovement.Models;
 using ERPStockMovement.Repositories.Interfaces;
+using Microsoft.Data.SqlClient;
 
 namespace ERPStockMovement.Repositories
 {
@@ -28,11 +29,19 @@ namespace ERPStockMovement.Repositories
 
         public async Task<Product> AddProduct(Product product)
         {
-            _context.Products.Add(product);
+            try
+            {
+                _context.Products.Add(product);
+                await _context.SaveChangesAsync();
 
-            await _context.SaveChangesAsync();
-
-            return product;
+                return product;
+            }
+            catch (DbUpdateException ex)
+                when (ex.InnerException is SqlException sqlException &&
+                      (sqlException.Number == 2601 || sqlException.Number == 2627))
+            {
+                throw new ArgumentException("This product already exists.");
+            }
         }
 
         public async Task<Product?> UpdateProduct(int id, Product product)
@@ -55,15 +64,8 @@ namespace ERPStockMovement.Repositories
             return existingProduct;
         }
 
-        public async Task<bool> DeleteProduct(int id)
+        public async Task<bool> DeleteProduct(Product product)
         {
-            var product = await _context.Products.FindAsync(id);
-
-            if (product == null)
-            {
-                return false;
-            }
-
             _context.Products.Remove(product);
 
             await _context.SaveChangesAsync();
