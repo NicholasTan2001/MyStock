@@ -23,6 +23,11 @@ async function loadPage(pageName) {
 
         });
 
+        if (pageName === 'dashboard') {
+
+            getDashboardSummary();
+        }
+
         if (pageName === 'products') {
 
             productSearch();

@@ -82,7 +82,7 @@ namespace ERPStockMovement.Controllers
 
                 return Ok(new
                 {
-                    message = "Order and its items successfully deleted. Inventory quantities restored."
+                    message = "Order and its items successfully removed. Inventory quantities restored."
                 });
             }
             catch (KeyNotFoundException ex)
