@@ -120,13 +120,13 @@ Important: Do not commit real database credentials or sensitive connection strin
 ### Step 1: Clone the Repository
 
 ```bash
-git clone <https://github.com/NicholasTan2001/MyStock.git>
+git clone https://github.com/NicholasTan2001/MyStock.git
 ```
 
 Navigate to the project directory:
 
 ```bash
-cd ERPStockMovement
+cd MyStock
 ```
 
 ### 

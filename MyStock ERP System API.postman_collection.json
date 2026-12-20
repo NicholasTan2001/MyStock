@@ -1,288 +1,288 @@
 {
-	"info": {
-		"_postman_id": "0278749a-346e-4c2c-9703-b70de3d435fc",
-		"name": "MyStock ERP System API",
-		"description": "MyStock ERP System is an inventory and stock management application developed using ASP.NET Core Web API and Microsoft SQL Server.\n\nThe system provides APIs to manage products, monitor inventory quantities, and process customer orders.",
-		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "60970824",
-		"_collection_link": "https://nicholastan2001-5160760.postman.co/workspace/7e0af98b-8c35-47c0-8018-04d254ae23b9/collection/60970824-0278749a-346e-4c2c-9703-b70de3d435fc?action=share&source=collection_link&creator=60970824"
-	},
-	"item": [
-		{
-			"name": "Products",
-			"item": [
-				{
-					"name": "Retrieve Products Get Request",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:5057/api/products?name",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "5057",
-							"path": [
-								"api",
-								"products"
-							],
-							"query": [
-								{
-									"key": "name",
-									"value": null
-								}
-							]
-						},
-						"description": "## Retrieve Products\n\n**Method:** GET\n\n**Endpoint:** `/api/products`\n\n### Description\n\nRetrieves all product records stored in the Product database. An optional search parameter can be used to filter products by name.\n\n### Request Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `name` | string | No | Filters products by product name. |\n\n**Example:**\n\n`GET /api/products?name=Laptop`\n\n### Success Response\n\n**Status Code:** `200 OK`\n\nReturns a list of all available products or products matching the search keyword.\n\nIf no matching products are found, an empty array is returned.\n\n### Error Response\n\n**Status Code:** `500 Internal Server Error`\n\nReturned when an unexpected error occurs while retrieving products, such as a database connection or query failure."
-					},
-					"response": []
-				},
-				{
-					"name": "Add Product Post Request",
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\r\n    \"name\": \"Laptop\",\r\n    \"type\": \"Electronics\",\r\n    \"model\": \"Dell Latitude 5440\",\r\n    \"price\": 3500.00\r\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "http://localhost:5057/api/products",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "5057",
-							"path": [
-								"api",
-								"products"
-							]
-						},
-						"description": "## Add Product\n\n**Method:** POST\n\n**Endpoint:** `/api/products`\n\n### Description\n\nCreates a new product record in the Product database and automatically creates an associated inventory record in the Inventory database.\n\nAfter the inventory record is successfully created, its Inventory ID is assigned to the newly created product.\n\n### Request Parameters\n\nNo URL parameters or query parameters are required.\n\n### Request Body\n\n**Content-Type:** `application/json`\n\n| Field | Type | Required | Description |\n| --- | --- | --- | --- |\n| `name` | string | Yes | The name of the product. |\n| `type` | string | Yes | The category or type of the product. |\n| `model` | string | Yes | The model of the product. |\n| `price` | decimal | Yes | The selling price of the product. Must be greater than zero. |\n\n**Example:**\n\n``` json\n{\n    \"name\": \"Laptop\",\n    \"type\": \"Electronics\",\n    \"model\": \"Dell Latitude 5440\",\n    \"price\": 3500.00\n}\n\n ```\n\n### Success Response\n\n**Status Code:** `200 OK`\n\nReturns a success message and the newly created product information, including its associated Inventory ID.\n\n### Error Response\n\n**Status Code:** `400 Bad Request`\n\nReturned when the request contains invalid product information or when a product with the same name, type, and model already exists.\n\n**Status Code:** `500 Internal Server Error`\n\nReturned when an unexpected server or database error occurs while creating the product or its associated inventory record."
-					},
-					"response": []
-				},
-				{
-					"name": "Update Product Put Request",
-					"request": {
-						"method": "PUT",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\r\n    \"name\": \"Monitor\",\r\n    \"type\": \"Electronics\",\r\n    \"model\": \"Dell Latitude 5440\",\r\n    \"price\": 3600.00,\r\n    \"rowVersion\": \"AAAAAAABAdI=\"\r\n}\r\n",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "http://localhost:5057/api/products/25",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "5057",
-							"path": [
-								"api",
-								"products",
-								"25"
-							]
-						},
-						"description": "## Update Product\n\n**Method:** PUT\n\n**Endpoint:** `/api/products/{id}`\n\n### Description\n\nUpdates an existing product record in the Product database based on the specified Product ID.\n\nThe system uses RowVersion to detect concurrent modifications and prevent users from overwriting changes made by other users.\n\n### Request Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `id` | integer | Yes | The ID of the product to be updated. |\n\n**Example Endpoint:**\n\n`PUT /api/products/1`\n\n### Request Body\n\n**Content-Type:** `application/json`\n\n| Field | Type | Required | Description |\n| --- | --- | --- | --- |\n| `name` | string | Yes | The updated product name. |\n| `type` | string | Yes | The updated product type or category. |\n| `model` | string | Yes | The updated product model. |\n| `price` | decimal | Yes | The updated product price. Must be greater than zero. |\n| `rowVersion` | string (Base64) | Yes | The current product version obtained from the GET product response. Used for concurrency checking. |\n\n**Example Request Body:**\n\n```\n{\n    \"name\": \"Laptop\",\n    \"type\": \"Electronics\",\n    \"model\": \"Dell Latitude 5440\",\n    \"price\": 3600.00,\n    \"rowVersion\": \"COPY_ACTUAL_VALUE_FROM_GET_RESPONSE\"\n}\n\n ```\n\n### Success Response\n\n**Status Code:** `200 OK`\n\nReturns a success message and the updated product information.\n\n### Error Response\n\n**Status Code:** `400 Bad Request`\n\nReturned when the request contains invalid product information, the RowVersion is missing, or a concurrency conflict is detected by the current service implementation.\n\n**Status Code:** `404 Not Found`\n\nReturned when the specified Product ID does not exist.\n\n**Status Code:** `500 Internal Server Error`\n\nReturned when an unexpected server or database error occurs while updating the product."
-					},
-					"response": []
-				},
-				{
-					"name": "Delete Product Delete",
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:5057/api/products/25",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "5057",
-							"path": [
-								"api",
-								"products",
-								"25"
-							]
-						},
-						"description": "## Delete Product\n\n**Method:** DELETE\n\n**Endpoint:** `/api/products/{id}`\n\n### Description\n\nDeletes an existing product record from the Product database based on the specified Product ID.\n\nThe system also deletes the associated inventory record from the Inventory database.\n\nBefore deletion, the system checks whether the product is associated with any existing orders. Products that are already used in orders cannot be deleted to maintain data consistency.\n\n### Request Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `id` | integer | Yes | The ID of the product to be deleted. |\n\n**Example Endpoint:**\n\n`DELETE /api/products/1`\n\n### Request Body\n\nNo request body is required.\n\n### Success Response\n\n**Status Code:** `200 OK`\n\nReturns a success message indicating that the product and its associated inventory record have been successfully deleted.\n\n**Example Response:**\n\n```\n{\n    \"message\": \"Product and inventory successfully deleted!\"\n}\n\n ```\n\n### Error Response\n\n**Status Code:** `400 Bad Request`\n\nReturned when the product is associated with an existing order and cannot be deleted.\n\nAlso returned when the associated inventory record cannot be found.\n\n**Status Code:** `404 Not Found`\n\nReturned when the specified Product ID does not exist.\n\nAlso returned when the product or inventory record cannot be found during the deletion process.\n\n**Status Code:** `500 Internal Server Error`\n\nReturned when an unexpected server or database error occurs while deleting the product or its associated inventory record."
-					},
-					"response": []
-				}
-			],
-			"description": "This folder contains API endpoints for managing product information in the MyStock ERP System.\n\nThe Products module allows users to create, retrieve, update, and delete product records.\n\nEach product contains information such as product name, type, model, and price.\n\n### Available Operations\n\n- **GET /api/products** – Retrieve all products and search for spesific products\n    \n- **POST /api/products** – Create a new product.\n    \n- **PUT /api/products/{id}** – Update an existing product.\n    \n- **DELETE /api/products/{id}** – Delete a product.\n    \n\n### Validation\n\n- Product name, type, and model are required.\n    \n- Product price must be greater than zero.\n    \n- Duplicate products with the same name, type, and model are not allowed.\n    \n- RowVersion is used during product updates to detect concurrent modifications.\n    \n- Products associated with existing orders cannot be deleted."
-		},
-		{
-			"name": "Inventories",
-			"item": [
-				{
-					"name": "Retrieve Inventories Get Request",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:5057/api/inventories/",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "5057",
-							"path": [
-								"api",
-								"inventories",
-								""
-							]
-						},
-						"description": "## Retrieve Inventories\n\n**Method:** GET\n\n**Endpoint:** `/api/inventories`\n\n### Description\n\nRetrieves all inventory records stored in the Inventory database.\n\nAn optional search parameter can be used to filter inventory records based on the associated product name.\n\n### Request Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `name` | string | No | Filters inventory records by the associated product name. |\n\n**Example Endpoint:**\n\n`GET /api/inventories?name=Laptop`\n\n### Request Body\n\nNo request body is required.\n\n### Success Response\n\n**Status Code:** `200 OK`\n\nReturns a list of all available inventory records or inventory records matching the specified product name.\n\nIf no matching inventory records are found, an empty array is returned.\n\n### Error Response\n\n**Status Code:** `500 Internal Server Error`\n\nReturned when an unexpected error occurs while retrieving inventory records, such as a database connection or query failure."
-					},
-					"response": []
-				},
-				{
-					"name": "Update Inventory Put Request",
-					"request": {
-						"method": "PUT",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\r\n    \"currentQuantity\": 1,\r\n    \"modifyQuantity\": 5\r\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "http://localhost:5057/api/inventories/24",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "5057",
-							"path": [
-								"api",
-								"inventories",
-								"24"
-							]
-						},
-						"description": "## Update Inventory Quantity\n\n**Method:** PUT\n\n**Endpoint:** `/api/inventories/{id}`\n\n### Description\n\nUpdates the stock quantity of an existing inventory record based on the specified Inventory ID.\n\nThe system calculates the new stock quantity by adding the modification quantity to the current quantity.\n\nThe system also validates the current inventory quantity to detect outdated stock information and uses RowVersion to detect concurrent modifications.\n\nStock quantity cannot be reduced below zero.\n\n### Request Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `id` | integer | Yes | The ID of the inventory record to be updated. |\n\n**Example Endpoint:**\n\n`PUT /api/inventories/1`\n\n### Request Body\n\n**Content-Type:** `application/json`\n\n| Field | Type | Required | Description |\n| --- | --- | --- | --- |\n| `currentQuantity` | integer | Yes | The current inventory quantity before modification. Must match the latest database quantity. |\n| `modifyQuantity` | integer | Yes | The quantity to add or deduct from the current inventory. Positive values increase stock, while negative values decrease stock. |\n\n**Example Request Body:**\n\n```\n{\n    \"currentQuantity\": 100,\n    \"modifyQuantity\": -20\n}\n\n ```\n\n**Expected Calculation:**\n\n`100 + (-20) = 80`\n\n### Success Response\n\n**Status Code:** `200 OK`\n\nReturns a success message and the updated inventory information, including the new stock quantity.\n\n### Error Response\n\n**Status Code:** `400 Bad Request`\n\nReturned when:\n\n- Current quantity or modification quantity is missing.\n    \n- The current quantity does not match the latest database quantity.\n    \n- The resulting inventory quantity would be less than zero.\n    \n- A concurrent modification is detected by the current service implementation.\n    \n\n**Status Code:** `404 Not Found`\n\nReturned when the specified Inventory ID does not exist.\n\n**Status Code:** `500 Internal Server Error`\n\nReturned when an unexpected server or database error occurs while updating inventory quantity."
-					},
-					"response": []
-				}
-			],
-			"description": "This folder contains API endpoints for managing inventory information in the MyStock ERP System.\n\nThe Inventories module allows users to retrieve inventory records and update stock quantities.\n\nEach inventory record contains information such as Product ID, Inventory ID, product details, and available stock quantity.\n\n### Available Operations\n\n- **GET /api/inventories** – Retrieve all inventory records or search inventory by product name.\n    \n- **PUT /api/inventories/{id}** – Update the stock quantity of an existing inventory record.\n    \n\n### Validation\n\n- Inventory records must exist before their quantities can be updated.\n    \n- Stock quantity cannot be reduced below zero.\n    \n- Both current quantity and modification quantity are required.\n    \n- RowVersion is used to detect concurrent modifications and prevent conflicting stock updates"
-		},
-		{
-			"name": "Orders",
-			"item": [
-				{
-					"name": "Update Order Post Request",
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\r\n    \"name\": \"Jeason\",\r\n    \"details\": \"nothing\",\r\n    \"orderItems\": [\r\n        {\r\n            \"inventoryId\": 24,\r\n            \"productId\": 24,\r\n            \"quantity\": 1\r\n        }\r\n    ]\r\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "http://localhost:5057/api/orders",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "5057",
-							"path": [
-								"api",
-								"orders"
-							]
-						},
-						"description": "## Create New Order\n\n**Method:** POST\n\n**Endpoint:** `/api/orders`\n\n### Description\n\nCreates a new order containing one or more order items.\n\nThe system validates the requested products and inventory records before creating the order.\n\nThe product prices are retrieved from the Product database rather than relying on prices submitted by the client.\n\nAfter successfully creating the order, the corresponding inventory quantities are deducted.\n\n### Request Parameters\n\nNo URL or query parameters are required.\n\n### Request Body\n\n**Content-Type:** `application/json`\n\n| Field | Type | Required | Description |\n| --- | --- | --- | --- |\n| `name` | string | Yes | The name of the order. |\n| `details` | string | Yes | Additional information or description about the order. |\n| `orderItems` | array | Yes | A list of products included in the order. |\n| `orderItems.inventoryId` | integer | Yes | The Inventory ID associated with the selected product. |\n| `orderItems.productId` | integer | Yes | The Product ID of the selected product. |\n| `orderItems.quantity` | integer | Yes | The quantity of the product requested. |\n\n### Example Request Body\n\n``` json\n{\n    \"name\": \"Office Equipment Order\",\n    \"details\": \"Purchase equipment for the new office\",\n    \"orderItems\": [\n        {\n            \"inventoryId\": 1,\n            \"productId\": 1,\n            \"quantity\": 5\n        },\n        {\n            \"inventoryId\": 2,\n            \"productId\": 2,\n            \"quantity\": 3\n        }\n    ]\n}\n\n ```\n\n### Success Response\n\n**Status Code:** `200 OK`\n\nReturns a success message and the newly created order information.\n\nThe system also deducts the requested quantities from the corresponding inventory records.\n\n### Error Response\n\n**Status Code:** `400 Bad Request`\n\nReturned when:\n\n- Required order information is missing or invalid.\n    \n- The order does not contain any items.\n    \n- The specified product or inventory record does not exist.\n    \n- The requested quantity is invalid.\n    \n- The requested quantity exceeds the available inventory.\n    \n- An order with the same name and details already exists.\n    \n\n**Status Code:** `500 Internal Server Error`\n\nReturned when an unexpected server or database error occurs while creating the order."
-					},
-					"response": []
-				},
-				{
-					"name": "Retrieve Orders Get Request",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:5057/api/orders",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "5057",
-							"path": [
-								"api",
-								"orders"
-							]
-						},
-						"description": "## Retrieve All Orders\n\n**Method:** GET\n\n**Endpoint:** `/api/orders`\n\n### Description\n\nRetrieves all order records stored in the Order database.\n\nThe system retrieves the available orders, including their order IDs, names, and details.\n\n### Request Parameters\n\nNo URL or query parameters are required.\n\n### Request Body\n\nNo request body is required.\n\n### Success Response\n\n**Status Code:** `200 OK`\n\nReturns a success message and a list of all available orders.\n\n**Example Response:**\n\nIf no orders are available, the system returns an empty array.\n\n### Error Response\n\n**Status Code:** `500 Internal Server Error`\n\nReturned when an unexpected server or database error occurs while retrieving orders, such as a database connection or query failure."
-					},
-					"response": []
-				},
-				{
-					"name": "Retrieve Specific Order Get Request",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:5057/api/orders/32",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "5057",
-							"path": [
-								"api",
-								"orders",
-								"32"
-							]
-						},
-						"description": "## Retrieve Order By ID\n\n**Method:** GET\n\n**Endpoint:** `/api/orders/{id}`\n\n### Description\n\nRetrieves a specific order using its Order ID.\n\nThe system returns the order information, including its name, details, and associated order items.\n\nEach order item contains information such as Inventory ID, Product ID, product name, product model, product type, quantity, and unit price.\n\n### Request Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `id` | integer | Yes | The unique ID of the order to be retrieved. |\n\n**Example Endpoint:** `GET /api/orders/1`\n\n### Request Body\n\nNo request body is required.\n\n### Success Response\n\n**Status Code:** `200 OK`\n\nReturns a success message and the requested order information, including its associated order items.\n\n### Error Response\n\n**Status Code:** `404 Not Found`\n\nReturned when the specified Order ID does not exist.\n\n**Status Code:** `500 Internal Server Error`\n\nReturned when an unexpected server or database error occurs while retrieving the order, such as a database connection or query failure."
-					},
-					"response": []
-				},
-				{
-					"name": "Delete Order Delete Request",
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:5057/api/orders/32",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "5057",
-							"path": [
-								"api",
-								"orders",
-								"32"
-							]
-						},
-						"description": "## Delete Order\n\n**Method:** DELETE\n\n**Endpoint:** `/api/orders/{id}`\n\n### Description\n\nDeletes an existing order using its Order ID.\n\nThe system retrieves the specified order and its associated order items before deleting them.\n\nBefore removing the order, the system restores the corresponding inventory quantities based on the quantities recorded in the order items.\n\nAfter successfully restoring the inventory quantities, the order and its associated order items are removed from the Order database.\n\n### Request Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `id` | integer | Yes | The unique ID of the order to be deleted. |\n\n**Example Endpoint:** `DELETE /api/orders/1`\n\n### Request Body\n\nNo request body is required.\n\n### Success Response\n\n**Status Code:** `200 OK`\n\nReturns a success message after the order and its associated order items have been successfully removed and the inventory quantities have been restored.\n\n### Error Response\n\n**Status Code:** `404 Not Found`\n\nReturned when the specified Order ID or a required inventory record does not exist.\n\n**Status Code:** `400 Bad Request`\n\nReturned when the order deletion or inventory restoration operation fails due to a business validation error.\n\n**Status Code:** `500 Internal Server Error`\n\nReturned when an unexpected server or database error occurs while deleting the order or restoring inventory quantities."
-					},
-					"response": []
-				}
-			],
-			"description": "This folder contains API endpoints for managing order information in the MyStock ERP System.\n\nThe Orders module allows users to create, retrieve, view, and delete customer orders.\n\nEach order can contain multiple order items, including product information, inventory references, and requested quantities. When an order is created, the corresponding inventory quantities are deducted. When an order is deleted, the inventory quantities are restored.\n\n### Available Operations\n\n- **GET /api/orders** – Retrieve all orders.\n    \n- **GET /api/orders/{id}** – Retrieve a specific order and its items using the Order ID.\n    \n- **POST /api/orders** – Create a new order containing one or more order items.\n    \n- **DELETE /api/orders/{id}** – Delete an existing order and restore its inventory quantities.\n    \n\n### Validation\n\n- Order name and details are required.\n    \n- An order must contain at least one order item.\n    \n- Each order item must reference a valid product and inventory record.\n    \n- Requested quantities must be greater than zero.\n    \n- Requested quantities cannot exceed the available inventory quantity.\n    \n- Duplicate orders with the same name and details are not allowed.\n    \n- Product prices are retrieved from the Product database when creating an order.\n    \n- Inventory quantities are deducted when an order is successfully created.\n    \n- Inventory quantities are restored when an order is deleted."
-		}
-	]
+  "info": {
+    "_postman_id": "0278749a-346e-4c2c-9703-b70de3d435fc",
+    "name": "MyStock ERP System API",
+    "description": "MyStock ERP System is an inventory and stock management application developed using ASP.NET Core Web API and Microsoft SQL Server.\n\nThe system provides APIs to manage products, monitor inventory quantities, and process customer orders.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60970824",
+    "_collection_link": "https://go.postman.co/collection/60970824-0278749a-346e-4c2c-9703-b70de3d435fc?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Retrieve Products Get Request",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5057/api/products?name=monitor",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5057",
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "monitor"
+                }
+              ]
+            },
+            "description": "## Retrieve Products\n\n**Method:** GET\n\n**Endpoint:** `/api/products`\n\n### Description\n\nRetrieves all product records stored in the Product database. An optional search parameter can be used to filter products by name.\n\n### Request Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `name` | string | No | Filters products by product name. |\n\n**Example:**\n\n`GET /api/products?name=Laptop`\n\n### Success Response\n\n**Status Code:** `200 OK`\n\nReturns a list of all available products or products matching the search keyword.\n\nIf no matching products are found, an empty array is returned.\n\n### Error Response\n\n**Status Code:** `500 Internal Server Error`\n\nReturned when an unexpected error occurs while retrieving products, such as a database connection or query failure."
+          },
+          "response": []
+        },
+        {
+          "name": "Add Product Post Request",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Laptop\",\r\n    \"type\": \"Electronics\",\r\n    \"model\": \"Dell Latitude 5440\",\r\n    \"price\": 3500.00\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5057/api/products",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5057",
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "## Add Product\n\n**Method:** POST\n\n**Endpoint:** `/api/products`\n\n### Description\n\nCreates a new product record in the Product database and automatically creates an associated inventory record in the Inventory database.\n\nAfter the inventory record is successfully created, its Inventory ID is assigned to the newly created product.\n\n### Request Parameters\n\nNo URL parameters or query parameters are required.\n\n### Request Body\n\n**Content-Type:** `application/json`\n\n| Field | Type | Required | Description |\n| --- | --- | --- | --- |\n| `name` | string | Yes | The name of the product. |\n| `type` | string | Yes | The category or type of the product. |\n| `model` | string | Yes | The model of the product. |\n| `price` | decimal | Yes | The selling price of the product. Must be greater than zero. |\n\n**Example:**\n\n``` json\n{\n    \"name\": \"Laptop\",\n    \"type\": \"Electronics\",\n    \"model\": \"Dell Latitude 5440\",\n    \"price\": 3500.00\n}\n\n ```\n\n### Success Response\n\n**Status Code:** `200 OK`\n\nReturns a success message and the newly created product information, including its associated Inventory ID.\n\n### Error Response\n\n**Status Code:** `400 Bad Request`\n\nReturned when the request contains invalid product information or when a product with the same name, type, and model already exists.\n\n**Status Code:** `500 Internal Server Error`\n\nReturned when an unexpected server or database error occurs while creating the product or its associated inventory record."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Product Put Request",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Monitor\",\r\n    \"type\": \"Electronics\",\r\n    \"model\": \"Dell Latitude 5440\",\r\n    \"price\": 3600.00,\r\n    \"rowVersion\": \"AAAAAAABAdI=\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5057/api/products/25",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5057",
+              "path": [
+                "api",
+                "products",
+                "25"
+              ]
+            },
+            "description": "## Update Product\n\n**Method:** PUT\n\n**Endpoint:** `/api/products/{id}`\n\n### Description\n\nUpdates an existing product record in the Product database based on the specified Product ID.\n\nThe system uses RowVersion to detect concurrent modifications and prevent users from overwriting changes made by other users.\n\n### Request Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `id` | integer | Yes | The ID of the product to be updated. |\n\n**Example Endpoint:**\n\n`PUT /api/products/1`\n\n### Request Body\n\n**Content-Type:** `application/json`\n\n| Field | Type | Required | Description |\n| --- | --- | --- | --- |\n| `name` | string | Yes | The updated product name. |\n| `type` | string | Yes | The updated product type or category. |\n| `model` | string | Yes | The updated product model. |\n| `price` | decimal | Yes | The updated product price. Must be greater than zero. |\n| `rowVersion` | string (Base64) | Yes | The current product version obtained from the GET product response. Used for concurrency checking. |\n\n**Example Request Body:**\n\n```\n{\n    \"name\": \"Laptop\",\n    \"type\": \"Electronics\",\n    \"model\": \"Dell Latitude 5440\",\n    \"price\": 3600.00,\n    \"rowVersion\": \"COPY_ACTUAL_VALUE_FROM_GET_RESPONSE\"\n}\n\n ```\n\n### Success Response\n\n**Status Code:** `200 OK`\n\nReturns a success message and the updated product information.\n\n### Error Response\n\n**Status Code:** `400 Bad Request`\n\nReturned when the request contains invalid product information, the RowVersion is missing, or a concurrency conflict is detected by the current service implementation.\n\n**Status Code:** `404 Not Found`\n\nReturned when the specified Product ID does not exist.\n\n**Status Code:** `500 Internal Server Error`\n\nReturned when an unexpected server or database error occurs while updating the product."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Product Delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5057/api/products/25",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5057",
+              "path": [
+                "api",
+                "products",
+                "25"
+              ]
+            },
+            "description": "## Delete Product\n\n**Method:** DELETE\n\n**Endpoint:** `/api/products/{id}`\n\n### Description\n\nDeletes an existing product record from the Product database based on the specified Product ID.\n\nThe system also deletes the associated inventory record from the Inventory database.\n\nBefore deletion, the system checks whether the product is associated with any existing orders. Products that are already used in orders cannot be deleted to maintain data consistency.\n\n### Request Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `id` | integer | Yes | The ID of the product to be deleted. |\n\n**Example Endpoint:**\n\n`DELETE /api/products/1`\n\n### Request Body\n\nNo request body is required.\n\n### Success Response\n\n**Status Code:** `200 OK`\n\nReturns a success message indicating that the product and its associated inventory record have been successfully deleted.\n\n**Example Response:**\n\n```\n{\n    \"message\": \"Product and inventory successfully deleted!\"\n}\n\n ```\n\n### Error Response\n\n**Status Code:** `400 Bad Request`\n\nReturned when the product is associated with an existing order and cannot be deleted.\n\nAlso returned when the associated inventory record cannot be found.\n\n**Status Code:** `404 Not Found`\n\nReturned when the specified Product ID does not exist.\n\nAlso returned when the product or inventory record cannot be found during the deletion process.\n\n**Status Code:** `500 Internal Server Error`\n\nReturned when an unexpected server or database error occurs while deleting the product or its associated inventory record."
+          },
+          "response": []
+        }
+      ],
+      "description": "This folder contains API endpoints for managing product information in the MyStock ERP System.\n\nThe Products module allows users to create, retrieve, update, and delete product records.\n\nEach product contains information such as product name, type, model, and price.\n\n### Available Operations\n\n- **GET /api/products** – Retrieve all products and search for spesific products\n    \n- **POST /api/products** – Create a new product.\n    \n- **PUT /api/products/{id}** – Update an existing product.\n    \n- **DELETE /api/products/{id}** – Delete a product.\n    \n\n### Validation\n\n- Product name, type, and model are required.\n    \n- Product price must be greater than zero.\n    \n- Duplicate products with the same name, type, and model are not allowed.\n    \n- RowVersion is used during product updates to detect concurrent modifications.\n    \n- Products associated with existing orders cannot be deleted."
+    },
+    {
+      "name": "Inventories",
+      "item": [
+        {
+          "name": "Retrieve Inventories Get Request",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5057/api/inventories/",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5057",
+              "path": [
+                "api",
+                "inventories",
+                ""
+              ]
+            },
+            "description": "## Retrieve Inventories\n\n**Method:** GET\n\n**Endpoint:** `/api/inventories`\n\n### Description\n\nRetrieves all inventory records stored in the Inventory database.\n\nAn optional search parameter can be used to filter inventory records based on the associated product name.\n\n### Request Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `name` | string | No | Filters inventory records by the associated product name. |\n\n**Example Endpoint:**\n\n`GET /api/inventories?name=Laptop`\n\n### Request Body\n\nNo request body is required.\n\n### Success Response\n\n**Status Code:** `200 OK`\n\nReturns a list of all available inventory records or inventory records matching the specified product name.\n\nIf no matching inventory records are found, an empty array is returned.\n\n### Error Response\n\n**Status Code:** `500 Internal Server Error`\n\nReturned when an unexpected error occurs while retrieving inventory records, such as a database connection or query failure."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Inventory Put Request",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"currentQuantity\": 4,\r\n    \"modifyQuantity\": 5\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5057/api/inventories/24",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5057",
+              "path": [
+                "api",
+                "inventories",
+                "24"
+              ]
+            },
+            "description": "## Update Inventory Quantity\n\n**Method:** PUT\n\n**Endpoint:** `/api/inventories/{id}`\n\n### Description\n\nUpdates the stock quantity of an existing inventory record based on the specified Inventory ID.\n\nThe system calculates the new stock quantity by adding the modification quantity to the current quantity.\n\nThe system also validates the current inventory quantity to detect outdated stock information and uses RowVersion to detect concurrent modifications.\n\nStock quantity cannot be reduced below zero.\n\n### Request Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `id` | integer | Yes | The ID of the inventory record to be updated. |\n\n**Example Endpoint:**\n\n`PUT /api/inventories/1`\n\n### Request Body\n\n**Content-Type:** `application/json`\n\n| Field | Type | Required | Description |\n| --- | --- | --- | --- |\n| `currentQuantity` | integer | Yes | The current inventory quantity before modification. Must match the latest database quantity. |\n| `modifyQuantity` | integer | Yes | The quantity to add or deduct from the current inventory. Positive values increase stock, while negative values decrease stock. |\n\n**Example Request Body:**\n\n```\n{\n    \"currentQuantity\": 100,\n    \"modifyQuantity\": -20\n}\n\n ```\n\n**Expected Calculation:**\n\n`100 + (-20) = 80`\n\n### Success Response\n\n**Status Code:** `200 OK`\n\nReturns a success message and the updated inventory information, including the new stock quantity.\n\n### Error Response\n\n**Status Code:** `400 Bad Request`\n\nReturned when:\n\n- Current quantity or modification quantity is missing.\n    \n- The current quantity does not match the latest database quantity.\n    \n- The resulting inventory quantity would be less than zero.\n    \n- A concurrent modification is detected by the current service implementation.\n    \n\n**Status Code:** `404 Not Found`\n\nReturned when the specified Inventory ID does not exist.\n\n**Status Code:** `500 Internal Server Error`\n\nReturned when an unexpected server or database error occurs while updating inventory quantity."
+          },
+          "response": []
+        }
+      ],
+      "description": "This folder contains API endpoints for managing inventory information in the MyStock ERP System.\n\nThe Inventories module allows users to retrieve inventory records and update stock quantities.\n\nEach inventory record contains information such as Product ID, Inventory ID, product details, and available stock quantity.\n\n### Available Operations\n\n- **GET /api/inventories** – Retrieve all inventory records or search inventory by product name.\n    \n- **PUT /api/inventories/{id}** – Update the stock quantity of an existing inventory record.\n    \n\n### Validation\n\n- Inventory records must exist before their quantities can be updated.\n    \n- Stock quantity cannot be reduced below zero.\n    \n- Both current quantity and modification quantity are required.\n    \n- RowVersion is used to detect concurrent modifications and prevent conflicting stock updates"
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Update Order Post Request",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Jeason\",\r\n    \"details\": \"nothing\",\r\n    \"orderItems\": [\r\n        {\r\n            \"inventoryId\": 24,\r\n            \"productId\": 24,\r\n            \"quantity\": 1\r\n        }\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5057/api/orders",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5057",
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "description": "## Create New Order\n\n**Method:** POST\n\n**Endpoint:** `/api/orders`\n\n### Description\n\nCreates a new order containing one or more order items.\n\nThe system validates the requested products and inventory records before creating the order.\n\nThe product prices are retrieved from the Product database rather than relying on prices submitted by the client.\n\nAfter successfully creating the order, the corresponding inventory quantities are deducted.\n\n### Request Parameters\n\nNo URL or query parameters are required.\n\n### Request Body\n\n**Content-Type:** `application/json`\n\n| Field | Type | Required | Description |\n| --- | --- | --- | --- |\n| `name` | string | Yes | The name of the order. |\n| `details` | string | Yes | Additional information or description about the order. |\n| `orderItems` | array | Yes | A list of products included in the order. |\n| `orderItems.inventoryId` | integer | Yes | The Inventory ID associated with the selected product. |\n| `orderItems.productId` | integer | Yes | The Product ID of the selected product. |\n| `orderItems.quantity` | integer | Yes | The quantity of the product requested. |\n\n### Example Request Body\n\n``` json\n{\n    \"name\": \"Office Equipment Order\",\n    \"details\": \"Purchase equipment for the new office\",\n    \"orderItems\": [\n        {\n            \"inventoryId\": 1,\n            \"productId\": 1,\n            \"quantity\": 5\n        },\n        {\n            \"inventoryId\": 2,\n            \"productId\": 2,\n            \"quantity\": 3\n        }\n    ]\n}\n\n ```\n\n### Success Response\n\n**Status Code:** `200 OK`\n\nReturns a success message and the newly created order information.\n\nThe system also deducts the requested quantities from the corresponding inventory records.\n\n### Error Response\n\n**Status Code:** `400 Bad Request`\n\nReturned when:\n\n- Required order information is missing or invalid.\n    \n- The order does not contain any items.\n    \n- The specified product or inventory record does not exist.\n    \n- The requested quantity is invalid.\n    \n- The requested quantity exceeds the available inventory.\n    \n- An order with the same name and details already exists.\n    \n\n**Status Code:** `500 Internal Server Error`\n\nReturned when an unexpected server or database error occurs while creating the order."
+          },
+          "response": []
+        },
+        {
+          "name": "Retrieve Orders Get Request",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5057/api/orders",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5057",
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "description": "## Retrieve All Orders\n\n**Method:** GET\n\n**Endpoint:** `/api/orders`\n\n### Description\n\nRetrieves all order records stored in the Order database.\n\nThe system retrieves the available orders, including their order IDs, names, and details.\n\n### Request Parameters\n\nNo URL or query parameters are required.\n\n### Request Body\n\nNo request body is required.\n\n### Success Response\n\n**Status Code:** `200 OK`\n\nReturns a success message and a list of all available orders.\n\n**Example Response:**\n\nIf no orders are available, the system returns an empty array.\n\n### Error Response\n\n**Status Code:** `500 Internal Server Error`\n\nReturned when an unexpected server or database error occurs while retrieving orders, such as a database connection or query failure."
+          },
+          "response": []
+        },
+        {
+          "name": "Retrieve Specific Order Get Request",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5057/api/orders/37",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5057",
+              "path": [
+                "api",
+                "orders",
+                "37"
+              ]
+            },
+            "description": "## Retrieve Order By ID\n\n**Method:** GET\n\n**Endpoint:** `/api/orders/{id}`\n\n### Description\n\nRetrieves a specific order using its Order ID.\n\nThe system returns the order information, including its name, details, and associated order items.\n\nEach order item contains information such as Inventory ID, Product ID, product name, product model, product type, quantity, and unit price.\n\n### Request Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `id` | integer | Yes | The unique ID of the order to be retrieved. |\n\n**Example Endpoint:** `GET /api/orders/1`\n\n### Request Body\n\nNo request body is required.\n\n### Success Response\n\n**Status Code:** `200 OK`\n\nReturns a success message and the requested order information, including its associated order items.\n\n### Error Response\n\n**Status Code:** `404 Not Found`\n\nReturned when the specified Order ID does not exist.\n\n**Status Code:** `500 Internal Server Error`\n\nReturned when an unexpected server or database error occurs while retrieving the order, such as a database connection or query failure."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Order Delete Request",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5057/api/orders/37",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5057",
+              "path": [
+                "api",
+                "orders",
+                "37"
+              ]
+            },
+            "description": "## Delete Order\n\n**Method:** DELETE\n\n**Endpoint:** `/api/orders/{id}`\n\n### Description\n\nDeletes an existing order using its Order ID.\n\nThe system retrieves the specified order and its associated order items before deleting them.\n\nBefore removing the order, the system restores the corresponding inventory quantities based on the quantities recorded in the order items.\n\nAfter successfully restoring the inventory quantities, the order and its associated order items are removed from the Order database.\n\n### Request Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `id` | integer | Yes | The unique ID of the order to be deleted. |\n\n**Example Endpoint:** `DELETE /api/orders/1`\n\n### Request Body\n\nNo request body is required.\n\n### Success Response\n\n**Status Code:** `200 OK`\n\nReturns a success message after the order and its associated order items have been successfully removed and the inventory quantities have been restored.\n\n### Error Response\n\n**Status Code:** `404 Not Found`\n\nReturned when the specified Order ID or a required inventory record does not exist.\n\n**Status Code:** `400 Bad Request`\n\nReturned when the order deletion or inventory restoration operation fails due to a business validation error.\n\n**Status Code:** `500 Internal Server Error`\n\nReturned when an unexpected server or database error occurs while deleting the order or restoring inventory quantities."
+          },
+          "response": []
+        }
+      ],
+      "description": "This folder contains API endpoints for managing order information in the MyStock ERP System.\n\nThe Orders module allows users to create, retrieve, view, and delete customer orders.\n\nEach order can contain multiple order items, including product information, inventory references, and requested quantities. When an order is created, the corresponding inventory quantities are deducted. When an order is deleted, the inventory quantities are restored.\n\n### Available Operations\n\n- **GET /api/orders** – Retrieve all orders.\n    \n- **GET /api/orders/{id}** – Retrieve a specific order and its items using the Order ID.\n    \n- **POST /api/orders** – Create a new order containing one or more order items.\n    \n- **DELETE /api/orders/{id}** – Delete an existing order and restore its inventory quantities.\n    \n\n### Validation\n\n- Order name and details are required.\n    \n- An order must contain at least one order item.\n    \n- Each order item must reference a valid product and inventory record.\n    \n- Requested quantities must be greater than zero.\n    \n- Requested quantities cannot exceed the available inventory quantity.\n    \n- Duplicate orders with the same name and details are not allowed.\n    \n- Product prices are retrieved from the Product database when creating an order.\n    \n- Inventory quantities are deducted when an order is successfully created.\n    \n- Inventory quantities are restored when an order is deleted."
+    }
+  ]
 }

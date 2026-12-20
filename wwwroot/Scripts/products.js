@@ -29,7 +29,6 @@ async function getProducts(searchName = "") {
                         <div class="product-card">
                             <form class="modifyProductForm" data-id="${product.id}">
                                 <p>ID: ${product.id}</p>
-                                <!-- Store RowVersion for concurrency checking -->
                                 <input type="hidden"
                                     name="rowVersion"
                                     value="${product.rowVersion ?? ""}" />
