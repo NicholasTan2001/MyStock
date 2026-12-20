@@ -16,5 +16,7 @@ namespace ERPStockMovement.Services.Interfaces
 
         Task<Product?> UpdateInventoryId(int productId, int inventoryId);
 
+        Task ValidateProductCanBeDeleted(int id);
+
     }
 }

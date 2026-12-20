@@ -43,6 +43,7 @@ async function getInventory(searchName = "") {
                                         min="0"
                                         value=${inventory.quantity}
                                         placeholder="Enter new quantity" 
+                                        disabled
                                         required/>
                                 </div>
                                 <div class="form-group">

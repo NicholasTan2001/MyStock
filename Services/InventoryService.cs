@@ -95,6 +95,10 @@ namespace ERPStockMovement.Services
                 throw new ArgumentException("Please enter both quantities.");
             }
 
+            if (request.CurrentQuantity.Value != inventory.Quantity)
+            {
+                throw new ArgumentException("Inventory quantity has changed. Please refresh and try again.");
+            }
             int newQuantity = request.CurrentQuantity.Value + request.ModifyQuantity.Value;
 
             if (newQuantity < 0)

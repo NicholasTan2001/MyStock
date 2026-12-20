@@ -1,6 +1,7 @@
 using ERPStockMovement.Models;
 using ERPStockMovement.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 
 namespace ERPStockMovement.Controllers
 {
@@ -10,9 +11,13 @@ namespace ERPStockMovement.Controllers
     {
         private readonly IOrderService _orderService;
 
-        public OrdersController(IOrderService orderService)
+        private readonly ILogger<OrdersController> _logger;
+
+        public OrdersController(IOrderService orderService, ILogger<OrdersController> logger)
         {
             _orderService = orderService;
+            _logger = logger;
+
         }
 
         // POST: api/orders
@@ -36,40 +41,73 @@ namespace ERPStockMovement.Controllers
                     message = ex.Message
                 });
             }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to create a new order.");
+
+                return StatusCode(500, new
+                {
+                    message = "An unexpected error occurred while creating the order."
+                });
+            }
         }
 
         // GET: api/orders
         [HttpGet]
         public async Task<IActionResult> GetAllOrders()
         {
-            var orders = await _orderService.GetAllOrders();
-
-            return Ok(new
+            try
             {
-                message = "Orders successfully retrieved!",
-                data = orders
-            });
+                var orders = await _orderService.GetAllOrders();
+
+                return Ok(new
+                {
+                    message = "Orders successfully retrieved!",
+                    data = orders
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to retrieve orders.");
+
+                return StatusCode(500, new
+                {
+                    message = "An unexpected error occurred while retrieving orders."
+                });
+            }
         }
 
         // GET: api/orders/{id}
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetOrderById(int id)
         {
-            var order = await _orderService.GetOrderById(id);
-
-            if (order == null)
+            try
             {
-                return NotFound(new
+                var order = await _orderService.GetOrderById(id);
+
+                if (order == null)
                 {
-                    message = "Order not found."
+                    return NotFound(new
+                    {
+                        message = "Order not found."
+                    });
+                }
+
+                return Ok(new
+                {
+                    message = "Order successfully retrieved!",
+                    data = order
                 });
             }
-
-            return Ok(new
+            catch (Exception ex)
             {
-                message = "Order successfully retrieved!",
-                data = order
-            });
+                _logger.LogError(ex, "Failed to retrieve order with ID {OrderId}.", id);
+
+                return StatusCode(500, new
+                {
+                    message = "An unexpected error occurred while retrieving the order."
+                });
+            }
         }
 
         // DELETE: api/orders/{id}
@@ -92,11 +130,20 @@ namespace ERPStockMovement.Controllers
                     message = ex.Message
                 });
             }
-            catch (Exception ex)
+            catch (ArgumentException ex)
             {
                 return BadRequest(new
                 {
                     message = ex.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to delete order with ID {OrderId}.", id);
+
+                return StatusCode(500, new
+                {
+                    message = "An unexpected error occurred while deleting the order."
                 });
             }
         }

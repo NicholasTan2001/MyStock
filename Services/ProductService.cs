@@ -8,12 +8,12 @@ namespace ERPStockMovement.Services
     public class ProductService : IProductService
     {
         private readonly IProductRepository _productRepository;
-        private readonly IProductOrderValidationService _ProductOrderValidationService;
+        private readonly IProductOrderValidationService _productOrderValidationService;
 
-        public ProductService(IProductRepository productRepository, IProductOrderValidationService ProductOrderValidationService)
+        public ProductService(IProductRepository productRepository, IProductOrderValidationService productOrderValidationService)
         {
             _productRepository = productRepository;
-            _ProductOrderValidationService = ProductOrderValidationService;
+            _productOrderValidationService = productOrderValidationService;
         }
 
         public async Task<List<Product>> GetAllProducts()
@@ -58,6 +58,18 @@ namespace ERPStockMovement.Services
             }
 
             return await _productRepository.AddProduct(product);
+        }
+
+        public async Task ValidateProductCanBeDeleted(int id)
+        {
+            bool isProductUsed = await _productOrderValidationService.IsProductUsed(id);
+
+            if (isProductUsed)
+            {
+                throw new ArgumentException(
+                    "Product cannot be deleted because it is associated with an existing order."
+                );
+            }
         }
 
         public async Task<Product?> UpdateInventoryId(int productId, int inventoryId)
@@ -109,7 +121,7 @@ namespace ERPStockMovement.Services
                 throw new KeyNotFoundException("Product not found.");
             }
 
-            bool isProductUsed = await _ProductOrderValidationService.IsProductUsed(id);
+            bool isProductUsed = await _productOrderValidationService.IsProductUsed(id);
 
             if (isProductUsed)
             {
