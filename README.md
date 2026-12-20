@@ -256,6 +256,9 @@ Examples include:
 ## 13. Author
 
 Project: MyStock ERP System
+
 Backend: ASP.NET Core Web API (C#)
+
 Database: Microsoft SQL Server
+
 Frontend: HTML, CSS, JavaScript
