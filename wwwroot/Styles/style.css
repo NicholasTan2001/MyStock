@@ -160,14 +160,15 @@ body {
 
 /* Product search style */
 .search-container {
-    margin: 20px 0;
+    width: 100%;
+    margin: 15px 0;
 }
 
 #searchProduct,
 #searchInventory,
 #searchInventoryToOrder {
-    width: 100%;
-    max-width: 400px;
+    width: 70%;
+    max-width: 100%;
     padding: 12px 15px;
     border: 1px solid #444;
     border-radius: 6px;

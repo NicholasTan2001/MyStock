@@ -112,6 +112,8 @@ function modifyInventoryForm() {
 
     forms.forEach(form => {
 
+        let refreshTimer;
+
         const modifyButton = form.querySelector("button[type='submit']");
 
         form.addEventListener("submit", async function (event) {
@@ -196,6 +198,7 @@ function modifyInventoryForm() {
                 const result = await response.json();
 
                 if (!response.ok) {
+
                     throw new Error(
                         result.message || "Failed to update inventory."
                     );
@@ -205,15 +208,9 @@ function modifyInventoryForm() {
 
                 message.style.color = "#22c55e";
 
-                let refreshTimer;
-
                 clearTimeout(refreshTimer);
 
                 refreshTimer = setTimeout(async () => {
-
-                    modifyButton.disabled = false;
-
-                    modifyButton.textContent = "Update Quantity";
 
                     await getInventory();
 
@@ -227,6 +224,11 @@ function modifyInventoryForm() {
                 message.style.color = "#ef4444";
 
                 console.error("Error updating inventory:", error);
+
+            } finally {
+
+                modifyButton.disabled = false;
+                modifyButton.textContent = "Update Quantity";
 
             }
 
